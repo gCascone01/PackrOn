@@ -89,7 +89,7 @@ describe("buildTripPrompt", () => {
       basecamp: true,
       pace: "fast",
       crew: ["couple", "dog"],
-      routeTags: ["coast", "villages"],
+      routeTags: ["villages", "coast", "nature", "food", "offbeat"],
       vehicle: "elettrica",
       consumption: 18,
       avoidTolls: true,
@@ -102,7 +102,7 @@ describe("buildTripPrompt", () => {
     expect(prompt).toContain("Stays: fixed basecamp with day trips")
     expect(prompt).toContain("Pace: intense")
     expect(prompt).toContain("Crew: Couple, With a dog")
-    expect(prompt).toContain("Route style: Scenic coasts, Villages & castles")
+    expect(prompt).toContain("Route style: Villages and art towns, Sea and coast, Nature and mountains, Regional food and wineries, Quiet places off the beaten path")
     expect(prompt).toContain("Vehicle: electric")
     expect(prompt).toContain("Declared consumption: 18 L/100km (or kWh/100km if EV)")
     expect(prompt).toContain("Tolls: avoid motorways and toll roads")
@@ -130,16 +130,27 @@ describe("buildTripPrompt", () => {
     ).not.toContain("type=ricarica")
   })
 
+  it("includes optional traveller notes in the road prompt", () => {
+    const prompt = buildTripPrompt({
+      ...exampleRoadPayload,
+      notes: "Avoid Perugia and add quiet breaks.",
+    })
+
+    expect(prompt).toContain("Traveller notes (preferences): Avoid Perugia and add quiet breaks.")
+  })
+
   it("keeps the city-trip prompt separate", () => {
     const cityPrompt = buildTripPrompt({
       mode: "city",
       city: "Rome",
       days: 2,
       pace: "balanced",
+      crew: ["family", "dog"],
       locale: "en",
     })
 
     expect(cityPrompt).toContain("City: Rome")
+    expect(cityPrompt).toContain("Crew: Family with kids, With a dog")
     expect(cityPrompt).not.toContain("You are an expert European road-trip planner")
   })
 })

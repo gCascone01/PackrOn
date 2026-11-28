@@ -5,7 +5,7 @@ import { Fragment } from "react"
 import type { ItineraryDay, Stop, TripMode } from "@/lib/types"
 import { formatDurationMinutes, formatEur, formatKm, haversineKm } from "@/lib/trip-metrics"
 import { StopCard } from "./stop-card"
-import { Bus, CalendarDays, Car, Footprints } from "lucide-react"
+import { Bus, Footprints } from "lucide-react"
 import { useI18n } from "@/components/locale-provider"
 
 /**
@@ -60,50 +60,44 @@ export function Timeline({
   return (
     <div className="flex flex-col gap-6">
       {days.map((day) => (
-        <section key={day.id} className="flex flex-col gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-xl bg-brand-muted text-sm font-bold text-brand">
-              {day.dayNumber}
-            </span>
-            <div>
-              <div className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                <CalendarDays className="size-3.5" />
-                {t("dayLabel", { n: day.dayNumber })}
-              </div>
-              <h3 className="font-display text-base font-bold text-foreground">{day.title}</h3>
+        <section key={day.id} className="flex flex-col gap-3 border-t border-border/60 pt-5 first:border-t-0 first:pt-0">
+          <div className="min-w-0 border-l-[3px] border-[#c1842b] py-0.5 pl-3 dark:border-[#f1b866]">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a650f] dark:text-[#f1b866]">
+              {t("dayLabel", { n: day.dayNumber })}
             </div>
+            <h3 className="font-display text-lg font-bold leading-tight text-foreground">{day.title}</h3>
           </div>
 
           {mode === "road" && day.distanceKm > 0 && vehicle ? (
-            <div className="flex items-center gap-3 rounded-xl border border-brand/20 bg-brand-muted/35 px-3 py-2.5 text-xs text-foreground shadow-sm">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground">
-                {!dayHasDriving(day) ? <Footprints className="size-4" /> : <Car className="size-4" />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                  <span className="font-semibold text-foreground">{formatKm(day.distanceKm, locale)}</span>
-                  {!dayHasDriving(day) ? (
-                    <span className="text-muted-foreground">
-                      {t("stopsCount", { n: day.stops.filter((stop) => stop.kind !== "drive").length })}
-                    </span>
-                  ) : null}
-                  {day.drivingTimeMinutes ? (
-                    <span className="text-muted-foreground">{formatDurationMinutes(day.drivingTimeMinutes)}</span>
-                  ) : null}
-                  {dayHasDriving(day) ? (
-                    <span className="text-muted-foreground">
-                      {t("transitFuel")}: {formatEur((day.distanceKm / 100) * vehicle.consumption * vehicle.fuelPrice, locale)}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
+            <div className="ml-[15px] flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <span className="font-semibold text-foreground">{formatKm(day.distanceKm, locale)}</span>
+              {!dayHasDriving(day) ? (
+                <>
+                  <span aria-hidden="true" className="text-brand/70">·</span>
+                  <span>{t("stopsCount", { n: day.stops.filter((stop) => stop.kind !== "drive").length })}</span>
+                </>
+              ) : null}
+              {day.drivingTimeMinutes ? (
+                <>
+                  <span aria-hidden="true" className="text-brand/70">·</span>
+                  <span>{formatDurationMinutes(day.drivingTimeMinutes)}</span>
+                </>
+              ) : null}
+              {dayHasDriving(day) ? (
+                <>
+                  <span aria-hidden="true" className="text-brand/70">·</span>
+                  <span>
+                    {t("transitFuel")}: {formatEur((day.distanceKm / 100) * vehicle.consumption * vehicle.fuelPrice, locale)}
+                  </span>
+                </>
+              ) : null}
             </div>
           ) : null}
 
-          <ul className="flex flex-col gap-3">
+          <ul className="ml-2 flex flex-col gap-3 border-l border-[#c1842b]/40 pl-4 dark:border-[#f1b866]/30 sm:ml-3 sm:pl-5">
             {/* Drive legs are hidden: Gemini emits them inconsistently (only
-                some legs get one), so the per-day totals strip above is the
-                single driving summary. Data is kept — only display filters. */}
+                some legs get one), so the inline metrics above are the single
+                driving summary. Data is kept — only display filters. */}
             {day.stops.filter((stop) => stop.kind !== "drive").map((stop, stopIndex, visible) => {
               const previous = visible[stopIndex - 1]
               const walkingMinutes = previous

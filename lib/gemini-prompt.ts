@@ -33,9 +33,11 @@ const VEHICLE_EN: Record<string, string> = {
 
 const ROUTE_STYLE_EN: Record<string, string> = {
   alpine: "Alpine passes & curves",
-  villages: "Villages & castles",
-  nature: "Nature & parks",
-  coast: "Scenic coasts",
+  villages: "Villages and art towns",
+  nature: "Nature and mountains",
+  coast: "Sea and coast",
+  food: "Regional food and wineries",
+  offbeat: "Quiet places off the beaten path",
 }
 
 export function buildTripPrompt(payload: GenerateTripPayload): string {
@@ -56,13 +58,15 @@ export function buildTripPrompt(payload: GenerateTripPayload): string {
       : ""
 
 if (payload.mode === "city") {
+    const crew = (payload.crew ?? []).map((person) => CREW_EN[person.toLowerCase()] ?? person).join(", ") || "unspecified"
     return [
       impossibleTripDetection,
       `- City: ${payload.city}`,
       `Duration: ${payload.days} days`,
       `Pace: ${PACE_CITY[payload.pace]?.[locale] ?? payload.pace}`,
+      `Crew: ${crew}`,
       `Interests: ${(payload.interests ?? []).join(", ") || (locale === "en" ? "culture and food mix" : "mix culturale e food")}`,
-      payload.notes ? `Traveller notes: ${payload.notes}` : "",
+      payload.notes?.trim() ? `Traveller notes: ${payload.notes.trim()}` : "",
       "Rules:",
       "- Do not add specific calendar dates; use relative day numbers only.",
       "- Every day.stops item is one MAIN STOP with name, type, start_time, end_time, short_description, and sub_stops. Use 24-hour HH:MM local times, schedule every main stop in a continuous coherent daily sequence, and never leave a long unexplained gap or an empty afternoon/evening. Extend worthwhile activities through sunset and nighttime, then place the exact lodging check-in last.",
@@ -108,6 +112,9 @@ if (payload.mode === "city") {
   const evChargingLine = evRangeKm
     ? `Real EV range: ${evRangeKm} km on a full charge. Plan type=ricarica charging stops so that no driving leg between charges exceeds this range (keep a safety margin on long days). Each ricarica stop is a MAIN STOP with real station coordinates (lat/lng), precise start_time/end_time, duration_minutes for the charging session, and a short_description naming the charger power (kW) and network when known; do not use sub_stops for ricarica stops. Prefer fast chargers on transit legs; combine charging with a meal or sightseeing break when convenient. An overnight (notte) stop implies slow destination charging where available.`
     : ""
+  const travellerNotes = payload.notes?.trim()
+    ? `Traveller notes (preferences): ${payload.notes.trim()}`
+    : ""
 
   return `You are an expert European road-trip planner. Generate a realistic itinerary with coherent distances and driving times.
 Be permissive when interpreting origin and destination names: they might be misspelled. Plan the trip using the corrected names.
@@ -128,7 +135,7 @@ Route style: ${routeStyle}
 Vehicle: ${vehicle}
 Declared consumption: ${consumption} L/100km (or kWh/100km if EV)
 Tolls: ${tolls}
-${evChargingLine ? `${evChargingLine}\n` : ""}CRITICAL STRUCTURAL & SCHEDULING RULES:
+${travellerNotes ? `${travellerNotes}\n` : ""}${evChargingLine ? `${evChargingLine}\n` : ""}CRITICAL STRUCTURAL & SCHEDULING RULES:
 
 No Hardcoded Dates: Do not add specific calendar dates to the itinerary days; use a relative day structure instead.
 Streamlined Departures: Combine the initial origin departure and the first driving leg into a single, cohesive driving entry (e.g., "Drive from [Origin] to [First Stop]") rather than splitting them into separate micro-steps.

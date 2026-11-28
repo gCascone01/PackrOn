@@ -298,7 +298,7 @@ export function ItineraryMap({
           : L.divIcon({
             className: "packron-marker",
             html: `<div class="packron-marker-pin" style="${
-              active ? "background:oklch(0.72 0.15 60);transform:rotate(-45deg) scale(1.2);" : ""
+              active ? "background:#f1b866;transform:rotate(-45deg) scale(1.2);" : ""
             }"><span>${s.seq}</span></div>`,
             iconSize: [30, 30],
             iconAnchor: [15, 30],

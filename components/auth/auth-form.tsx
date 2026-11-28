@@ -171,7 +171,7 @@ export function AuthForm({
   }
 
   return (
-    <div className={cn("flex flex-col gap-5", compact ? "" : "mx-auto w-full max-w-md")}>
+    <div className={cn("flex flex-col gap-4", compact ? "" : "mx-auto w-full max-w-md")}>
       <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted/60 p-1" role="tablist" aria-label={t("authTitle")}>
         {(["login", "signup"] as Mode[]).map((m) => (
           <button
@@ -185,7 +185,7 @@ export function AuthForm({
               setFieldError(null)
             }}
             className={cn(
-              "inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition",
+              "inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-all duration-300 ease-out",
               mode === m ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -195,77 +195,79 @@ export function AuthForm({
         ))}
       </div>
 
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="auth-email" className="text-sm font-medium text-foreground">
-            {t("authEmail")}
-          </label>
-          <input
-            id="auth-email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25"
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="auth-password" className="text-sm font-medium text-foreground">
-            {t("authPassword")}
-          </label>
-          <input
-            id="auth-password"
-            type="password"
-            autoComplete={mode === "login" ? "current-password" : "new-password"}
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            className="h-10 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/25"
-          />
-          <p className="text-xs text-muted-foreground">{t("authPasswordHint")}</p>
-        </div>
-
-        {fieldError ? (
-          <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            {fieldError}
-          </p>
-        ) : null}
-        {serverError ? (
-          <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            {serverError}
-          </p>
-        ) : null}
-        <Button type="submit" size="lg" disabled={pending || passkeyPending} className="w-full">
-          {pending ? <Loader2 className="size-4 animate-spin" /> : mode === "login" ? <LogIn className="size-4" /> : <UserPlus className="size-4" />}
-          {pending ? t("authWorking") : mode === "login" ? t("authLoginAction") : t("authSignupAction")}
-        </Button>
-        <p className="text-center text-xs leading-relaxed text-muted-foreground">{t("authSecurityNote")}</p>
-      </form>
-
-      {configured && passkeySupported && mode === "login" ? (
-        <>
-          <div className="flex items-center gap-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-xs font-medium text-muted-foreground">{t("authPasskeyOr")}</span>
-            <span className="h-px flex-1 bg-border" />
+      <div key={mode} className="auth-mode-panel flex flex-col gap-4" data-auth-mode={mode}>
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="auth-email" className="text-sm font-medium text-foreground">
+              {t("authEmail")}
+            </label>
+            <input
+              id="auth-email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="h-11 rounded-xl border border-input bg-background px-3.5 text-sm text-foreground outline-none transition-all duration-200 placeholder:text-muted-foreground hover:border-brand/45 focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/20"
+            />
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            disabled={pending || passkeyPending}
-            onClick={signInWithPasskey}
-            className="w-full"
-          >
-            {passkeyPending ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
-            {passkeyPending ? t("authPasskeyWorking") : t("authPasskeyButton")}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="auth-password" className="text-sm font-medium text-foreground">
+              {t("authPassword")}
+            </label>
+            <input
+              id="auth-password"
+              type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="h-11 rounded-xl border border-input bg-background px-3.5 text-sm text-foreground outline-none transition-all duration-200 placeholder:text-muted-foreground hover:border-brand/45 focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/20"
+            />
+            <p className="text-xs text-muted-foreground">{t("authPasswordHint")}</p>
+          </div>
+
+          {fieldError ? (
+            <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {fieldError}
+            </p>
+          ) : null}
+          {serverError ? (
+            <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {serverError}
+            </p>
+          ) : null}
+          <Button type="submit" size="lg" disabled={pending || passkeyPending} className="h-11 w-full rounded-xl">
+            {pending ? <Loader2 className="size-4 animate-spin" /> : mode === "login" ? <LogIn className="size-4" /> : <UserPlus className="size-4" />}
+            {pending ? t("authWorking") : mode === "login" ? t("authLoginAction") : t("authSignupAction")}
           </Button>
-        </>
-      ) : null}
+          <p className="text-center text-xs leading-relaxed text-muted-foreground">{t("authSecurityNote")}</p>
+        </form>
+
+        {configured && passkeySupported && mode === "login" ? (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs font-medium text-muted-foreground">{t("authPasskeyOr")}</span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              disabled={pending || passkeyPending}
+              onClick={signInWithPasskey}
+              className="h-11 w-full rounded-xl"
+            >
+              {passkeyPending ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
+              {passkeyPending ? t("authPasskeyWorking") : t("authPasskeyButton")}
+            </Button>
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }

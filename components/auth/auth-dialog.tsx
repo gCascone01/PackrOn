@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
+import { RoadSceneCanvas } from "@/components/road-scene-canvas"
 import { AuthForm } from "./auth-form"
 import { useI18n } from "@/components/locale-provider"
 
@@ -21,11 +22,24 @@ export function AuthDialog({
 }) {
   const { t } = useI18n()
   const [mounted, setMounted] = useState(false)
+  const [present, setPresent] = useState(open)
 
   useEffect(() => {
     setMounted(true)
     return () => setMounted(false)
   }, [])
+
+  useEffect(() => {
+    if (open) {
+      setPresent(true)
+      return
+    }
+    if (!present) return
+
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 240
+    const timeout = window.setTimeout(() => setPresent(false), delay)
+    return () => window.clearTimeout(timeout)
+  }, [open, present])
 
   useEffect(() => {
     if (!open) return
@@ -40,26 +54,29 @@ export function AuthDialog({
     }
   }, [open, onClose])
 
-  if (!open || !mounted) return null
+  if (!present || !mounted) return null
 
   // Portal to document.body: callers live inside transformed/filtered
   // ancestors (e.g. the sticky blurred header), which would otherwise trap
   // `position: fixed` and break viewport centering.
   return createPortal(
     <div
-      className="fixed inset-0 z-50 overflow-y-auto"
+      className="auth-dialog-root fixed inset-0 z-50 isolate overflow-y-auto bg-[#10272b]"
       role="dialog"
       aria-modal="true"
       aria-label={t("authTitle")}
+      data-auth-closing={open ? undefined : "true"}
     >
+      <RoadSceneCanvas />
+      <div className="auth-scene-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
       <button
         type="button"
         aria-label={t("authClose")}
         onClick={onClose}
-        className="fixed inset-0 cursor-default bg-black/50 backdrop-blur-sm"
+        className="auth-dialog-backdrop absolute inset-0 cursor-default bg-black/25 backdrop-blur-[2px]"
       />
-      <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl sm:p-8">
+      <div className="relative z-10 flex min-h-full items-center justify-center px-4 py-6 sm:p-8">
+        <div className="auth-surface auth-dialog-panel relative w-full max-w-md rounded-3xl border p-5 sm:p-6">
           <button
             type="button"
             onClick={onClose}
@@ -69,7 +86,7 @@ export function AuthDialog({
             <X className="size-4" />
           </button>
           <h2 className="font-display text-xl font-bold tracking-tight text-foreground">{t("authTitle")}</h2>
-          <p className="mb-5 mt-1 text-sm text-muted-foreground">{t("authSubtitle")}</p>
+          <p className="mb-4 mt-1 text-sm text-muted-foreground">{t("authSubtitle")}</p>
           <AuthForm
             compact
             initialMode={initialMode}

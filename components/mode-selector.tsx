@@ -34,7 +34,7 @@ export function ModeSelector({
   ]
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div role="group" aria-label={t("itineraryType")} className="grid grid-cols-2 gap-2">
       {modes.map((m) => {
         const active = mode === m.id
         const Icon = m.icon
@@ -44,30 +44,20 @@ export function ModeSelector({
             type="button"
             onClick={() => onChange(m.id)}
             aria-pressed={active}
+            aria-label={m.title}
             className={cn(
-              "group relative flex items-start gap-4 rounded-2xl border p-5 text-left outline-none transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/20",
+              "group relative flex min-h-32 flex-col items-center justify-center gap-3 rounded-2xl border p-5 text-center outline-none transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/20 sm:min-h-40 sm:p-6",
               active
-                ? "border-brand bg-card shadow-md ring-1 ring-brand/20"
-                : "border-border bg-card hover:border-brand/45 hover:shadow-md",
+                ? "border-brand bg-brand-muted/60 text-foreground shadow-sm ring-1 ring-brand/20"
+                : "border-border bg-card/60 text-muted-foreground hover:border-brand/45 hover:text-foreground",
             )}
           >
-            <span
-              className={cn(
-                "flex size-12 shrink-0 items-center justify-center rounded-xl transition",
-                active
-                  ? "bg-brand text-brand-foreground"
-                  : "bg-muted text-muted-foreground group-hover:text-foreground",
-              )}
-            >
-              <Icon className="size-6" />
-            </span>
-            <span className="flex flex-col gap-1">
-              <span className="font-display text-base font-bold text-foreground">{m.title}</span>
-              <span className="text-sm leading-relaxed text-muted-foreground">{m.subtitle}</span>
-            </span>
+            <Icon className="size-7 text-brand" />
+            <span className="font-display text-lg font-bold">{m.title}</span>
+            <span className="max-w-56 text-sm leading-relaxed text-muted-foreground">{m.subtitle}</span>
             {active ? (
-              <span className="absolute right-4 top-4 flex size-5 items-center justify-center rounded-full bg-brand text-brand-foreground">
-                <Check className="size-3.5" />
+              <span className="absolute right-4 top-4 flex size-6 items-center justify-center rounded-full bg-brand text-brand-foreground">
+                <Check className="size-4" />
               </span>
             ) : null}
           </button>

@@ -304,7 +304,7 @@ export function ResultView({
   )
 
   const mapColumn = (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-lg shadow-[#10272b]/10 dark:border-white/10 dark:bg-[#10272b]/90 dark:shadow-black/20">
       <div className="relative min-h-0 flex-1">
         <ItineraryMap stops={mapStops} selectedId={selectedId} onSelect={setSelectedId} mode={liveItinerary.mode} origin={originPoint} />
       </div>
