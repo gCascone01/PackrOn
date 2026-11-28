@@ -16,38 +16,53 @@ const NAV = [
   { href: "/examples", key: "navExamples" as const },
 ]
 
-export function SiteHeader({ onBrandClick }: { onBrandClick?: () => void }) {
+export function SiteHeader({
+  onBrandClick,
+  scenic = false,
+}: {
+  onBrandClick?: () => void
+  scenic?: boolean
+}) {
   const { t, locale } = useI18n()
   const pathname = usePathname()
   const [ready, setReady] = useState(false)
   const homeHref = localizedPath(locale, "/")
   const isHome = pathname === homeHref || pathname === `/${locale}`
+  const isScenic = isHome || scenic
 
   useEffect(() => {
     setReady(true)
   }, [])
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+    <header className={cn(
+      "sticky top-0 z-30 border-b backdrop-blur-xl transition-colors",
+      isScenic
+        ? "home-site-header border-white/10 bg-[#10272b]/75"
+        : "border-border/70 bg-background/80 backdrop-blur-md",
+    )}>
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link
           href={homeHref}
           onClick={onBrandClick}
           className={cn("flex items-center gap-3", isHome && "pointer-events-none")}
           aria-label="PackrOn home"
         >
-          {!isHome ? (
+          {!isHome && !scenic ? (
             <Image
               src="/logo.png"
               alt="PackrOn logo"
               width={80}
               height={80}
               priority
-              className="h-10 w-10 object-contain"
+              className="h-9 w-9 object-contain"
             />
           ) : null}
-          <span className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-[2rem]">
-            Packr<span className="text-brand">On</span>
+          <span className={cn(
+            "font-display text-xl font-extrabold tracking-tight sm:text-[1.65rem]",
+            isScenic ? "text-white" : "text-foreground",
+          )}>
+            Packr<span className={isScenic ? "text-[#f1b866]" : "text-brand"}>On</span>
           </span>
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-medium lg:flex">
@@ -59,8 +74,10 @@ export function SiteHeader({ onBrandClick }: { onBrandClick?: () => void }) {
                 key={item.href}
                 href={href}
                 className={cn(
-                  "transition hover:text-foreground",
-                  active ? "text-foreground" : "text-muted-foreground",
+                  "transition",
+                  isScenic
+                    ? active ? "text-white" : "text-white/65 hover:text-white"
+                    : active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {t(item.key)}
@@ -68,7 +85,7 @@ export function SiteHeader({ onBrandClick }: { onBrandClick?: () => void }) {
             )
           })}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className={cn("flex items-center gap-2", isScenic && "home-header-actions")}>
           <ThemeToggle />
           <LanguageSwitcher />
           <UserMenu />

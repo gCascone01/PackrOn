@@ -19,8 +19,8 @@ export function ExamplesPage() {
 
   if (openItinerary) {
     return (
-      <div className="min-h-screen bg-background">
-        <SiteHeader onBrandClick={() => setOpen(null)} />
+      <div className="itinerary-theme min-h-screen">
+        <SiteHeader scenic onBrandClick={() => setOpen(null)} />
         <ResultView key={`${open}-${locale}`} initial={openItinerary} onBack={() => setOpen(null)} />
       </div>
     )

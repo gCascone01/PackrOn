@@ -2,7 +2,7 @@
 
 import type { Itinerary } from "@/lib/types"
 import { fuelCost, formatEur, formatKm, tollsCost, totalCost, totalDistanceKm } from "@/lib/trip-metrics"
-import { AlertTriangle, Fuel, Receipt, Route, Ticket } from "lucide-react"
+import { AlertTriangle, ChevronDown, Fuel, Receipt, Route, Ticket } from "lucide-react"
 import { useI18n } from "@/components/locale-provider"
 
 export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
@@ -27,13 +27,24 @@ export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
   const estimateKey = isEv ? "fuelEstimateEnergy" : "fuelEstimateFuel"
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <section className="rounded-3xl border border-[#c1842b]/20 bg-card/85 p-5 shadow-lg shadow-black/10 backdrop-blur-sm dark:border-[#f1b866]/15 dark:bg-[#10272b]/90">
       <div className="flex items-center gap-2">
-        <Receipt className="size-4 text-brand" />
-        <h3 className="font-display text-sm font-bold text-foreground">{t("costTitle")}</h3>
+        <Receipt className="size-4 text-[#9a650f] dark:text-[#f1b866]" />
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a650f] dark:text-[#f1b866]">
+          {t("costTitle")}
+        </h3>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-border/60 pb-4 dark:border-white/10">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          {t("costTotal")}
+        </p>
+        <p className="ml-auto font-display text-3xl leading-none font-extrabold tabular-nums text-[#9a650f] dark:text-[#f1b866] sm:text-4xl">
+          {totalLabel}
+        </p>
+      </div>
+
+      <div className="mt-1 grid grid-cols-1 divide-y divide-border/50 border-b border-border/50 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-white/10 dark:border-white/10">
         <Stat icon={<Route className="size-4" />} label={t("costDistance")} value={formatKm(km, locale)} />
         <Stat icon={<Fuel className="size-4" />} label={t("costFuel")} value={fuelLabel} />
         <Stat
@@ -42,60 +53,67 @@ export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
           value={hasTollAlerts ? t("seeAlerts") : tolls > 0 ? formatEur(tolls, locale) : formatEur(0, locale)}
           badge={hasTollAlerts}
         />
-        <Stat icon={<Receipt className="size-4" />} label={t("costTotal")} value={totalLabel} highlight />
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        {t(estimateKey, { consumption, unit: energyUnit, price: formatEur(fuelPrice, locale) })}
-      </p>
-      {hasLiveTolls && !itinerary.tollAvoided && itinerary.tollSource ? (
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          {tollRoute
-            ? t("tollEstimateLive", {
-                route: tollRoute,
-                price: formatEur(tolls, locale),
-                source: itinerary.tollSource,
-              })
-            : t("tollEstimateLiveNoRoute", { price: formatEur(tolls, locale), source: itinerary.tollSource })}
-        </p>
-      ) : null}
-      {itinerary.tollAvoided ? (
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t("tollAvoided")}</p>
-      ) : null}
-      {itinerary.vehicle.fuelPriceCustom ? (
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          {t("fuelPriceCustom", {
-            price: formatEur(fuelPrice, locale),
-            unit: energyUnit,
-          })}
-        </p>
-      ) : itinerary.vehicle.fuelCountryCode && itinerary.vehicle.fuelPriceSource && !itinerary.vehicle.fuelPriceFallback ? (
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          {t("fuelPriceLive", {
-            country: itinerary.vehicle.fuelCountryCode,
-            price: formatEur(fuelPrice, locale),
-            unit: energyUnit,
-            source: itinerary.vehicle.fuelPriceSource,
-          })}
-        </p>
-      ) : null}
+      <details className="group mt-1 border-b border-border/50 pb-1 dark:border-white/10">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3 text-xs font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+          {t("costDetails")}
+          <ChevronDown className="size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180 motion-reduce:transition-none" />
+        </summary>
+        <div className="mb-3 ml-1 space-y-1.5 border-l border-[#c1842b]/35 pl-3 dark:border-[#f1b866]/25">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {t(estimateKey, { consumption, unit: energyUnit, price: formatEur(fuelPrice, locale) })}
+          </p>
+          {hasLiveTolls && !itinerary.tollAvoided && itinerary.tollSource ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {tollRoute
+                ? t("tollEstimateLive", {
+                    route: tollRoute,
+                    price: formatEur(tolls, locale),
+                    source: itinerary.tollSource,
+                  })
+                : t("tollEstimateLiveNoRoute", { price: formatEur(tolls, locale), source: itinerary.tollSource })}
+            </p>
+          ) : null}
+          {itinerary.tollAvoided ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">{t("tollAvoided")}</p>
+          ) : null}
+          {itinerary.vehicle.fuelPriceCustom ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {t("fuelPriceCustom", {
+                price: formatEur(fuelPrice, locale),
+                unit: energyUnit,
+              })}
+            </p>
+          ) : itinerary.vehicle.fuelCountryCode && itinerary.vehicle.fuelPriceSource && !itinerary.vehicle.fuelPriceFallback ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {t("fuelPriceLive", {
+                country: itinerary.vehicle.fuelCountryCode,
+                price: formatEur(fuelPrice, locale),
+                unit: energyUnit,
+                source: itinerary.vehicle.fuelPriceSource,
+              })}
+            </p>
+          ) : null}
+        </div>
+      </details>
 
       {itinerary.tollBreakdown && itinerary.tollBreakdown.length > 0 ? (
-        <div className="mt-4 flex flex-col gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="mt-4 flex flex-col">
+          <span className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9a650f] dark:text-[#f1b866]">
             {t("tollBreakdownTitle")}
           </span>
           {itinerary.tollBreakdown.map((line, i) => (
             <div
               key={`${line.country}-${line.label}-${i}`}
-              className="flex items-start justify-between gap-3 rounded-lg border border-border bg-background px-3 py-2"
+              className="flex items-start justify-between gap-3 border-b border-border/40 py-2 last:border-b-0 dark:border-white/10"
             >
               <div className="min-w-0 flex-1 text-xs leading-relaxed text-foreground">
                 {line.kind === "perKm"
                   ? t("tollBreakdownPerKm", { country: line.country, km: line.km ?? 0 })
                   : `${line.label} · ${line.country}`}
               </div>
-              <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">
+              <span className="shrink-0 text-xs font-semibold tabular-nums text-[#9a650f] dark:text-[#f1b866]">
                 {formatEur(line.amountEur, locale)}
               </span>
             </div>
@@ -105,16 +123,16 @@ export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
 
       {itinerary.tollNotices.length > 0 && (
         <div className="mt-4 flex flex-col gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9a650f] dark:text-[#f1b866]">
             {t("alerts")}
           </span>
           {itinerary.tollNotices.map((n) => (
             <div
               key={n.id}
-              className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2"
+              className="flex items-start gap-2.5 rounded-r-lg border-l-2 border-amber-500/60 bg-amber-500/[0.06] px-3 py-2 dark:border-amber-300/40 dark:bg-amber-400/[0.06]"
             >
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
-              <div className="flex-1 text-xs leading-relaxed text-amber-900">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-300" />
+              <div className="flex-1 text-xs leading-relaxed text-amber-900 dark:text-amber-100">
                 <span className="font-semibold">{n.country}:</span> {n.label}
                 {n.cost > 0 ? (
                   <span className="ml-1 font-semibold">· {t("about", { value: formatEur(n.cost, locale) })}</span>
@@ -132,30 +150,26 @@ function Stat({
   icon,
   label,
   value,
-  highlight,
   badge,
 }: {
   icon: React.ReactNode
   label: string
   value: string
-  highlight?: boolean
   badge?: boolean
 }) {
   return (
-    <div
-      className={
-        highlight
-          ? "rounded-xl border border-brand/30 bg-brand/10 p-4 text-brand"
-          : "rounded-xl border border-slate-200 bg-white p-4 text-slate-900"
-      }
-    >
-      <div className={`flex items-center gap-1.5 text-xs ${highlight ? "text-brand/80" : "text-slate-500"}`}>
-        {icon}
-        {label}
+    <div className="flex items-center justify-between gap-3 px-1 py-3 sm:flex-col sm:items-start sm:justify-start sm:gap-1 sm:px-3">
+      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+        <span className="text-[#9a650f] dark:text-[#f1b866]">{icon}</span>
+        <span>{label}</span>
       </div>
-      <div className={badge ? "mt-1" : "mt-1 font-display text-lg font-bold tabular-nums"}>
-        {badge ? <span className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">{value}</span> : value}
-      </div>
+      {badge ? (
+        <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/[0.06] px-2 py-0.5 text-xs font-medium text-amber-800 dark:border-amber-300/20 dark:text-amber-100">
+          {value}
+        </span>
+      ) : (
+        <span className="font-display text-lg font-bold tabular-nums text-foreground sm:text-xl">{value}</span>
+      )}
     </div>
   )
 }

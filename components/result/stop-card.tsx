@@ -6,7 +6,7 @@ import type { Stop } from "@/lib/types"
 import { CategoryBadge } from "@/components/category-badge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { BedDouble, Camera, Car, ChevronDown, ChevronUp, Church, Clock, FileText, Footprints, GripVertical, Hourglass, Landmark, MapPin, ParkingSquare, RefreshCw, Search, Ticket, Trash2, UtensilsCrossed, X } from "lucide-react"
+import { BedDouble, Camera, Car, ChevronDown, ChevronUp, Church, Clock, Ellipsis, FileText, Footprints, GripVertical, Hourglass, Landmark, MapPin, ParkingSquare, RefreshCw, Search, Ticket, Trash2, UtensilsCrossed, X } from "lucide-react"
 import { bookingSearchUrl, getYourGuideSearchUrl, googleMapsSearchUrl } from "@/lib/external-links"
 import { withPreviousStop } from "@/lib/alternatives"
 import type { StopImage } from "@/lib/stop-image"
@@ -43,6 +43,10 @@ function isExternalHttpUrl(value: string | undefined): value is string {
   } catch {
     return false
   }
+}
+
+function closeStopActions(element: HTMLElement) {
+  element.closest("details")?.removeAttribute("open")
 }
 
 export function StopCard({
@@ -240,22 +244,28 @@ export function StopCard({
       onDrop={onDrop}
       onClick={onSelect}
       className={cn(
-        "group relative rounded-2xl border bg-card p-4 transition-all",
-        selected ? "border-brand ring-1 ring-brand/25 shadow-md" : "border-border hover:border-ring/40 hover:shadow-sm",
+        "group relative rounded-2xl bg-transparent p-4 motion-safe:transition-colors motion-safe:duration-200 motion-reduce:transition-none",
+        selected ? "bg-brand-muted/20 shadow-sm" : "hover:bg-card/55",
         dragging && "opacity-50",
       )}
     >
+      <span className="absolute top-4 left-[-30px] z-10 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f1b866] text-xs font-bold text-[#10272b] sm:left-[-34px]">
+        {seq}
+      </span>
       <div className="flex items-start gap-2">
         {/* Tap-friendly reorder: chevron buttons work on touch where HTML5
             drag & drop is impractical; the grip handle remains for desktop. */}
-        <div className="flex shrink-0 flex-col items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="flex shrink-0 flex-col items-center gap-0.5 opacity-50 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:transition-none"
+          onClick={(e) => e.stopPropagation()}
+        >
           <button
             type="button"
             aria-label={t("moveUp")}
             title={t("moveUp")}
             disabled={!canMoveUp}
             onClick={onMoveUp}
-            className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+            className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
           >
             <ChevronUp className="size-5" />
           </button>
@@ -264,7 +274,7 @@ export function StopCard({
             aria-label={t("drag")}
             title={t("drag")}
             onClick={(e) => e.stopPropagation()}
-            className="hidden cursor-grab touch-none text-muted-foreground/60 transition hover:text-foreground active:cursor-grabbing sm:block"
+            className="hidden cursor-grab touch-none text-muted-foreground/60 transition hover:text-foreground group-hover:text-foreground group-focus-within:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand active:cursor-grabbing sm:block"
           >
             <GripVertical className="size-5" />
           </button>
@@ -274,19 +284,30 @@ export function StopCard({
             title={t("moveDown")}
             disabled={!canMoveDown}
             onClick={onMoveDown}
-            className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+            className="flex size-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
           >
             <ChevronDown className="size-5" />
           </button>
         </div>
 
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-foreground">
-          {seq}
-        </span>
-
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h4 className="font-display text-sm font-bold text-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-muted px-2.5 py-1 font-semibold tabular-nums text-brand">
+              <Clock className="size-3.5" aria-hidden />
+              <span aria-label={endTime ? `${stop.time} - ${endTime}` : stop.time}>
+                {endTime ? `${stop.time}–${endTime}` : stop.time}
+              </span>
+            </span>
+            {stop.duration ? (
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                <Hourglass className="size-3.5 text-brand" />
+                {stop.duration}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <h4 className="font-display text-base font-bold leading-tight text-foreground sm:text-lg">
               {stop.name}
             </h4>
             {isDriveStop ? (
@@ -296,33 +317,19 @@ export function StopCard({
               </span>
             ) : <CategoryBadge category={stop.category} />}
           </div>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{stop.description}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{stop.description}</p>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="size-3.5 text-brand" />
-              <span aria-label={endTime ? `${stop.time} - ${endTime}` : stop.time}>
-                {endTime ? `${stop.time}–${endTime}` : stop.time}
-              </span>
-            </span>
-            {stop.duration ? (
-              <span className="inline-flex items-center gap-1.5">
-                <Hourglass className="size-3.5 text-brand" />
-                {stop.duration}
-              </span>
-            ) : null}
-            {showParking && !isDriveStop && stop.parking ? (
-              <span className="inline-flex items-center gap-1.5">
-                <ParkingSquare className="size-3.5 text-brand" />
-                {stop.parking}
-              </span>
-            ) : null}
-          </div>
+          {showParking && !isDriveStop && stop.parking ? (
+            <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <ParkingSquare className="size-3.5 shrink-0 text-brand" />
+              {stop.parking}
+            </p>
+          ) : null}
 
           {stop.substops?.length ? (
             <div className="mt-4 ml-1 sm:ml-2">
               <p className="text-xs font-medium text-muted-foreground">{t("subStopsTitle")}</p>
-              <div className="mt-2.5 flex min-w-0 flex-col gap-3">
+              <div className="mt-2.5 ml-1 flex min-w-0 flex-col border-l border-[#c1842b]/35 dark:border-white/10">
                 {stop.substops.map((substop, index) => {
                   const Icon = substopIcon(substop.type, substop.name)
                   const ticketUrl = (isExternalHttpUrl(substop.bookingUrl) ? substop.bookingUrl : null) || (substop.getYourGuideQuery
@@ -331,10 +338,10 @@ export function StopCard({
                   return (
                     <article
                       key={`${substop.name}-${index}`}
-                      className="min-w-0 rounded-xl border border-border/60 bg-muted/35 p-3.5 sm:p-4 dark:bg-muted/25"
+                      className="min-w-0 border-b border-border/35 px-3 py-3 first:pt-1 last:border-b-0 last:pb-1 transition-colors hover:bg-[#f1b866]/[0.06] motion-safe:duration-200 motion-reduce:transition-none dark:hover:bg-white/[0.04]"
                     >
                       <div className="flex min-w-0 items-start gap-2.5">
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-muted text-brand dark:bg-brand/15">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f1b866]/15 text-[#9a650f] dark:text-[#f1b866]">
                           <Icon className="size-4" aria-hidden />
                         </span>
                         <h5 className="min-w-0 flex-1 break-words pt-1 text-sm font-semibold leading-snug text-foreground">{substop.name}</h5>
@@ -345,7 +352,7 @@ export function StopCard({
                           onClick={(e) => e.stopPropagation()}
                           aria-label={`${t("openInMaps")}: ${substop.name}`}
                           title={t("openInMaps")}
-                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-background hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background hover:text-[#9a650f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c1842b] dark:hover:text-[#f1b866] dark:focus-visible:ring-[#f1b866] motion-reduce:transition-none"
                         >
                           <MapPin className="size-4" />
                         </a>
@@ -375,7 +382,7 @@ export function StopCard({
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand px-3 text-xs font-semibold text-brand-foreground transition hover:opacity-90"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#c1842b]/45 bg-transparent px-3 text-xs font-semibold text-[#9a650f] transition-colors hover:bg-[#f1b866]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c1842b] dark:border-[#f1b866]/40 dark:text-[#f1b866] dark:hover:bg-[#f1b866]/10 dark:focus-visible:ring-[#f1b866] motion-reduce:transition-none"
                             >
                               <Ticket className="size-3.5" aria-hidden />
                               {t("getTickets")}
@@ -390,99 +397,120 @@ export function StopCard({
             </div>
           ) : null}
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3">
-            {stop.lat != null && stop.lng != null ? (
-              <a
-                href={googleMapsSearchUrl(stop.name, stop.lat, stop.lng)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-semibold text-brand-foreground transition hover:opacity-90"
-              >
-                <MapPin className="size-3.5" />
-                {t("openInMaps")}
-              </a>
-            ) : null}
-            {isOvernightStop ? (
-              <>
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/70 pt-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              {stop.lat != null && stop.lng != null ? (
                 <a
-                  href={bookingSearchUrl(stop.bookingQuery || stop.name)}
+                  href={googleMapsSearchUrl(stop.name, stop.lat, stop.lng)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground transition hover:bg-muted"
+                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-[#f1b866] px-2.5 text-xs font-semibold text-[#10272b] transition-colors hover:brightness-95 motion-reduce:transition-none"
                 >
-                  <BedDouble className="size-3.5" />
-                  {t("lodging")}
+                  <MapPin className="size-3.5" />
+                  {t("openInMaps")}
                 </a>
-                {stop.bookingCity ? (
+              ) : null}
+              {!isDriveStop ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-lg px-2.5 text-xs font-semibold motion-reduce:transition-none motion-reduce:transform-none"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    fetchDescription()
+                  }}
+                >
+                  <FileText className={cn("size-3.5", loadingDescription && "animate-spin")} />
+                  {t("description")}
+                </Button>
+              ) : null}
+            </div>
+
+            <details
+              className="relative shrink-0"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                if (e.key !== "Escape" || !e.currentTarget.open) return
+                e.preventDefault()
+                e.currentTarget.open = false
+                e.currentTarget.querySelector("summary")?.focus()
+              }}
+            >
+              <summary
+                aria-label={t("moreStopActions")}
+                title={t("moreStopActions")}
+                className="flex size-8 cursor-pointer list-none items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none [&::-webkit-details-marker]:hidden"
+              >
+                <Ellipsis className="size-4" aria-hidden />
+              </summary>
+              <div className="absolute right-0 bottom-full z-30 mb-2 flex min-w-48 flex-col rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl">
+                {isOvernightStop ? (
+                  <>
+                    <a
+                      href={bookingSearchUrl(stop.bookingQuery || stop.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => closeStopActions(e.currentTarget)}
+                      className="flex min-h-9 items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none"
+                    >
+                      <BedDouble className="size-4" />
+                      {t("lodging")}
+                    </a>
+                    {stop.bookingCity ? (
+                      <a
+                        href={bookingSearchUrl(stop.bookingCity)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => closeStopActions(e.currentTarget)}
+                        className="flex min-h-9 items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none"
+                      >
+                        <Search className="size-4" />
+                        {t("otherLodgings")}
+                      </a>
+                    ) : null}
+                  </>
+                ) : null}
+                {!isOvernightStop && !isDriveStop && !stop.substops?.length ? (
                   <a
-                    href={bookingSearchUrl(stop.bookingCity)}
+                    href={getYourGuideSearchUrl(experienceQuery)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground transition hover:bg-muted"
+                    onClick={(e) => closeStopActions(e.currentTarget)}
+                    className="flex min-h-9 items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none"
                   >
-                    <Search className="size-3.5" />
-                    {t("otherLodgings")}
+                    <Ticket className="size-4" />
+                    {t("experiences")}
                   </a>
                 ) : null}
-              </>
-            ) : null}
-            {!isOvernightStop && !isDriveStop && !stop.substops?.length ? (
-              <a
-                href={getYourGuideSearchUrl(experienceQuery)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground transition hover:bg-muted"
-              >
-                <Ticket className="size-3.5" />
-                {t("experiences")}
-              </a>
-            ) : null}
-            {!isDriveStop ? <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="rounded-xl font-semibold"
-              onClick={(e) => {
-                e.stopPropagation()
-                fetchDescription()
-              }}
-            >
-              <FileText className={cn("size-3.5", loadingDescription && "animate-spin")} />
-              {t("description")}
-            </Button> : null}
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            {!isDriveStop ? <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="rounded-xl font-semibold"
-              onClick={(e) => {
-                e.stopPropagation()
-                openAlternatives()
-              }}
-            >
-              <RefreshCw className={cn("size-3.5", loadingAlts && "animate-spin")} />
-              {t("changeStop")}
-            </Button> : null}
-            <Button
-              type="button"
-              variant="destructive"
-              size="lg"
-              className="rounded-xl font-semibold"
-              onClick={(e) => {
-                e.stopPropagation()
-                onRemove()
-              }}
-            >
-              <Trash2 className="size-3.5" />
-              {t("remove")}
-            </Button>
+                {!isDriveStop ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      closeStopActions(e.currentTarget)
+                      openAlternatives()
+                    }}
+                    className="flex min-h-9 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none"
+                  >
+                    <RefreshCw className={cn("size-4", loadingAlts && "animate-spin motion-reduce:animate-none")} />
+                    {t("changeStop")}
+                  </button>
+                ) : null}
+                <div className="my-1 border-t border-border/70" />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    closeStopActions(e.currentTarget)
+                    onRemove()
+                  }}
+                  className="flex min-h-9 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/40 motion-reduce:transition-none"
+                >
+                  <Trash2 className="size-4" />
+                  {t("remove")}
+                </button>
+              </div>
+            </details>
           </div>
 
           {(loadingAlts || alts) && (

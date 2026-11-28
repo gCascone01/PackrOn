@@ -43,11 +43,22 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The client navigates to `/{locale}/trip/{id}`. `GET /api/trips/{id}` resolves one public UUID through the `get_public_trip` security-definer function; direct table reads, updates, and deletes remain owner-only. Sharing calls Web Share when available and otherwise copies the public trip URL (the canonical current URL on public pages, mapped from account-library views); no second share record or encoded-itinerary URL is created.
 - Because RLS now permits public trip reads, `GET /api/trips` also filters explicitly by the authenticated `user.id`; public lookup must not broaden the account's My Trips list.
 - Migration `20261002000000_unify_trip_storage.sql` makes `user_id` nullable, allows anonymous inserts only with null ownership, exposes one row by UUID through a narrowly scoped function (not a table-wide public SELECT policy), and allows authenticated users to claim null-owner rows while setting ownership to `auth.uid()`.
-- Guest page views are deduplicated in the `packron-guest-trips` localStorage list (capped at 20) and shown as Recent Trips on the planner. The floating guest signup pill (`guestTripBanner`) has an X close button persisted per tab session in `packron-guest-banner-dismissed` sessionStorage, since it covers the map/nav area on small screens. A guest viewing an orphaned trip can open the signup dialog; signup requires Supabase to return a session immediately, then automatically calls `POST /api/trips/claim`. Email confirmation flows and `claim` query parameters are intentionally unsupported.
+- Guest page views are deduplicated in the `packron-guest-trips` localStorage list (capped at 20) and shown as Recent Trips on the planner. The compact bottom-right guest signup card (`guestTripBanner`) has an X close button persisted per tab session in `packron-guest-banner-dismissed` sessionStorage. A guest viewing an orphaned trip can open the signup dialog; signup requires Supabase to return a session immediately, then automatically calls `POST /api/trips/claim`. Email confirmation flows and `claim` query parameters are intentionally unsupported.
 - `ResultView` preserves its original itinerary snapshot while a guest edits; if the save control appears after signup/claim, it still detects those edits against the database version.
 - Claim API input is a trip UUID only. RLS and the update filter both require a null current owner, and the API always supplies the logged-in user's ID from the server session.
 - Legacy `/api/share` and filesystem storage (`fs`, `.data`, `/tmp`, `PACKRON_SHARE_DIR`) have been removed. The old localized `/i/{id}` URL redirects to the database-backed `/trip/{id}` route.
 - Rationale: one database row is the canonical editable, saved, and shareable trip; guest retention and null-owner claiming bridge anonymous generation to account ownership without a second storage system.
+
+### Homepage road-scene entrance (2026-11-28)
+- The homepage opens on a centered, full-height hero rather than the previous fixed two-column layout. The CTA swaps the title/hero panel for the existing controlled planner in the same grid slot; the planner is not a dialog, overlay, or floating card. The inactive panel is absolutely positioned out of grid flow so it cannot force extra page height on mobile; the scene section is sized to the viewport minus the compact header. A Back action reverses the slide and returns focus to the CTA, while road/city wizard steps, preview, form validation, draft persistence, guest recent trips, and generation/loading remain wired to the same state and handlers in `components/planner.tsx`.
+- The in-place planner now uses four focused steps for both trip modes: trip type; location and duration (with the existing live preview); optional notes; and optional preferences. Generation remains available from steps 2–4 as soon as required locations are valid, while the initial trip-type step uses the existing defaults. The notes step uses the existing optional `GenerateTripPayload.notes` field and prompt mapping; vehicle, range/tariff, crew, route, stay, toll, city-interest and pace values remain wired through their existing payload fields. City trips also pass the selected crew through the existing optional `crew` field.
+- Step-3 note chips append localized preference phrases without replacing typed notes. City and road notes share the same control and helper copy. Step 4 groups optional settings into compact tabs; live energy-price provenance remains available in a collapsed detail disclosure so it does not crowd the settings. The existing road/city preview stays connected to its original controlled form state.
+- Planner drafts use `stepVersion: 2` while retaining `roadStep` and `cityStep`; older two-step drafts map their essential-details step to step 2 and their optional-preferences step to step 4, preserving entered values. Recent guest trips remain accessible from the trip-type step in a collapsed disclosure, preventing long saved-trip lists from expanding the single-screen planner.
+- While generation is active, the form stays mounted but uses `hidden` so it preserves React state without consuming layout height; `GeneratingSkeleton` keeps the status, radar and travel thought in a compact, single-screen layout.
+- `components/road-scene-canvas.tsx` draws only stylized winding roads and tiny top-down cars. Canvas motion uses a capped device-pixel ratio, `requestAnimationFrame`, resize observation, pointer-responsive lane drift, and a static frame under `prefers-reduced-motion`; the canvas is pointer-transparent and cleans up its listeners/observer/animation frame. While a car is within 75px of the pointer, paired warm headlight pulses repeat every 650ms with distance-modulated intensity; proximity eases in/out and resets on re-entry without a long cooldown. Road sections also ease smoothly into a locally thicker, softly brighter shoulder within a 150px pointer radius.
+- On the home route the compact header is a translucent, blurred dark surface with light navigation/actions; other routes retain the regular theme-based header. The hero and planner slide vertically in opposite directions with a natural easing curve; their headings subtly breathe through tracking and transform changes, all disabled under reduced-motion preference. Desktop hero spacing is tuned to fit typical laptop viewports without clipping its feature cards; the planner settings are compacted to fit the same viewport without page or panel scrolling. A short-mobile-height breakpoint further tightens nonessential spacing while keeping planner controls and actions visible (only decorative travel-thought copy is suppressed there).
+- The new landing eyebrow and CTA are localized in `lib/i18n.ts`. Authentication, passkeys, site navigation, and result routes remain unchanged.
+- Rationale: give the app a clear visual entrance and interactive road motif without rewriting or hiding the itinerary planner's existing functionality.
 
 ## Architecture
 
@@ -62,6 +73,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Shared `Itinerary` type with `mode: "road" | "city"` discriminator
 
 ## Data Flow
+
+### Itinerary hero and map treatment (2026-11-28)
+- `TripHero` reuses `RoadSceneCanvas` in its text pane over a dark editorial surface; the existing canvas owns its `requestAnimationFrame`, DPR sizing, reduced-motion handling, pointer transparency, and cleanup. The Leaflet preview remains a separate interactive/map layer with its existing props.
+- The main itinerary map keeps the same map, selection, and navigation behavior; only its outer frame styling changes. The public-trip guest signup card retains its signup and session-persisted dismiss handlers; on wide layouts it sits in the lower-left area of the map viewport, clear of the zoom controls, and on smaller layouts it stays bottom-right.
+- Itinerary result pages use a theme-aware scenic treatment: the light theme keeps a pale sea-glass surface, while dark mode uses scoped petrol-night tokens so existing semantic surface/text/border utilities and dark variants restyle the timeline, stop cards, map controls, and badges without duplicating interaction logic. Cost figures stay prominent; the unchanged consumption formula and live price/source notes are grouped in a native, keyboard-accessible disclosure.
+- Rationale: carry the landing's graphic road motif into the generated-trip introduction and reduce the dashboard-like separation without changing itinerary or account flows.
 
 ### Origin point on map
 - Added `originLat`/`originLng` to `Itinerary` type (from Gemini `origin_lat`/`origin_lng`)
@@ -232,7 +249,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ### `lib/gemini-prompt.ts`
 - Road-trip prompt wording is fixed to the user-approved text. The origin is always departure-only; the former `visitOrigin` toggle is removed. Form values are interpolated into the matching prompt fields and the road prompt is identical across UI locales.
 - Route style is user-selectable in the style step using the existing alpine/villages/nature/coast options; no selections means `mix`. Stable option IDs map to English labels for the prompt.
-- The road form no longer exposes free notes because the exact approved prompt has no notes field. Ask before making any wording changes to the road prompt.
+- Road-trip notes are optional user preferences and are added to the approved prompt only when non-empty; the base prompt remains byte-identical by default. Ask before changing the approved prompt wording beyond this user-approved optional field.
 - Day-count integrity: both modes require exactly N entries in `days` (one per trip day, never fewer) with at least 3 stops per day — without this, long trips under output-token pressure collapse into 1–2 sample days (~6-7 stops total). The 5-7/day target still governs short trips
 - "Impossible trip detection" is **permissive on names, strict on feasibility**: Gemini must auto-correct obvious typos, missing/extra/swapped letters, missing accents/diacritics, transliterations, and alternative-language names (e.g. "Seville" = "Siviglia", "Rmoa" = "Roma") and plan the trip for the corrected place — for city-trip cities and road-trip origin/destination alike
 - `impossible_trip: true` only after best-effort interpretation clearly yields no real visitable place (gibberish like "Xyzq", fictional places, empty/non-place input); never for a minor misspelling
@@ -257,11 +274,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Falls back gracefully if Gemini unavailable
 
 ### `components/result/timeline.tsx`
-- Day icon is content-aware via `dayHasDriving()`: `Footprints` only when no driving is planned that day (no budgeted `drivingTimeMinutes`, no explicit `drive` leg, and < 15 km actually routed); otherwise `Car` — a 6 km transfer with 25 min of driving is still a driving day
-- The per-day totals strip is stats-only (icon + km/time, fuel row on driving days): it carries no destination label because the day header already shows Gemini's title, and prefixing it produced nonsense like "Drive towards Vienna to Znojmo: Crossing into Moravia" (`transitTo`/`exploreDay` keys removed)
-- The old day-header pills (driving-time + distance, `driving` key removed) duplicated the strip, so they are gone — the strip is the single per-day summary. Exploration strips also show the visitable stop count (`stopsCount`), so walking days read e.g. "🚶 12 km · 5 tappe" instead of a bare distance
+- The day heading uses a slim cyan accent rail, localized `dayLabel`, and title; the former numbered marker and calendar icon are intentionally omitted.
+- `dayHasDriving()` controls which supplemental daily metrics appear: driving time/fuel for driving days, visitable-stop count for walking days. Route metrics are an open inline row aligned to the heading, separated by centered dots, with no icon or boxed surface.
+- The old day-header pills (driving-time + distance, `driving` key removed) duplicated the route metrics, so they are gone — the inline row is the single per-day summary. Walking days also show the visitable-stop count (`stopsCount`).
+- Day sections use a subtle separator and the stop list a light vertical rail as a diary-like visual thread. Stop cards foreground the scheduled time, title, and category; primary navigation/details remain prominent, while replacement/removal controls are compact and secondary. Hover lift is motion-safe only; selection, map synchronization, drag/tap reorder, and all action handlers remain unchanged.
 - Rationale: the old pure `< 15km` threshold mislabeled short transfer days as walking
-- `type=drive` main stops are hidden from the list (`day.stops.filter(kind !== "drive")`): Gemini emits them inconsistently — only some legs get one (e.g. a morning departure) while others don't — so showing them produced random full-size cards between days. The per-day totals strip ("Guida verso X" + km/time/fuel, computed deterministically from coordinates) is the single driving summary. Drive data is kept in the itinerary (schedule continuity), only display filters it.
+- `type=drive` main stops are hidden from the list (`day.stops.filter(kind !== "drive")`): Gemini emits them inconsistently — only some legs get one (e.g. a morning departure) while others don't — so showing them produced random full-size cards between days. The inline route-metrics row (km/time/fuel, computed deterministically from coordinates) is the single driving summary. Drive data is kept in the itinerary (schedule continuity), only display filters it.
 
 ### `components/result/itinerary-map.tsx`
 - Accepts optional `origin: OriginPoint` prop
@@ -274,6 +292,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Fetches from `/api/describe-stop` on demand
 - Caches description after first fetch
 - Modal shows the Wikipedia photo (if any) above the description text with attribution caption
+- Google Maps and Description remain the visible primary actions; Experiences, lodging, replacement, and removal are available in a keyboard-accessible native disclosure menu (`moreStopActions`) so the original link targets and handlers remain intact.
 
 ## i18n
 - All user-facing strings in `lib/i18n.ts` under `messages.it` / `messages.en`
@@ -347,6 +366,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Theme toggle in header next to language switcher follows standard UI conventions
 
 ## Auth & Saved Trips (Supabase-native)
+
+### Auth scene and transitions (2026-11-28)
+- Dedicated login/signup pages and header-triggered auth dialogs reuse `RoadSceneCanvas` behind a dark, translucent auth surface. Auth pages use the same scenic header brand layout as the landing (wordmark without the separate logo image), while keeping the brand link active so users can return home.
+- Route entry, dialog open/close, and login/signup form content use short CSS slide/fade transitions with `prefers-reduced-motion` support. The dialog retains its panel only for the visual close transition; authentication callbacks, form state, passkeys, errors, and redirects remain unchanged.
+- Rationale: make auth feel part of the same visual experience while retaining the existing Supabase-native flows.
 
 ### Decision: no custom password/crypto code — Supabase Auth + RLS is the wheel
 - **Auth**: Supabase Auth (GoTrue) via `@supabase/ssr` + `@supabase/supabase-js`. Passwords go over TLS straight to Supabase (bcrypt-hashed server-side); the app never sees, hashes, or stores passwords — so no `bcrypt`/`jose`/custom JWT code in this repo.
@@ -450,6 +474,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ### Approved Road Prompt (2026-09)
 - The current road prompt in `lib/gemini-prompt.ts` reproduces the user-approved wording verbatim; only the trip-specific form values are substituted. `lib/gemini-prompt.test.ts` checks the complete generated string. The 2026-09-27 revisions add scale-appropriate multiple substops for long experiences, require evening activities to remain separate main stops before check-in, limit `notte` descriptions to the accommodation itself, and curate GetYourGuide suggestions for high-value bookable experiences only. Suggestions should be relevant to guided interpretation, meaningful time savings, or unique regional activities; do not attach tours to ordinary self-guided stops or spam booking suggestions.
+- The 2026-11-28 two-step planner request explicitly approved adding an optional `Traveller notes (preferences)` line to road prompts. It is omitted for empty notes, so the existing approved road prompt remains byte-identical by default. The five road preference chips map to route tags, with legacy `alpine` draft tags normalized to `nature`.
 - Prompt language is always English regardless of UI locale. The template substitutes origin, destination, duration, trip type, stays, pace, crew, route style, vehicle, consumption, and toll preference.
 - The response schema allows omitted or null coordinates for drive stops and omitted duration for overnight stops, matching the approved prompt's explicit exceptions.
 - Any future change to road prompt wording must be proposed and approved by the user before it is applied. Do not silently edit, paraphrase, append, or translate it.
@@ -470,3 +495,39 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ### Satori-compatible dynamic OG image (2026-10-05)
 - `lib/trip-opengraph-image.tsx` uses only Satori-compatible CSS for generated previews: absolute edges are specified explicitly, flex containers use `display: "flex"`, translucent colors use `rgba()`, shadows avoid spread values, and the decorative overlay uses a single linear gradient.
 - Rationale: unsupported CSS syntax and 8-digit hex colors can make `next/og` rendering fail even when the JSX and TypeScript are valid.
+
+### Public trip guest banner placement (2026-11-28)
+- The guest signup banner in `components/trips/saved-trip-view.tsx` is fixed to the viewport's bottom-left at every normal breakpoint (`lg:left-6`, `lg:right-auto`) so it stays clear of Leaflet's bottom-right zoom controls; very narrow screens move it to the upper-left.
+- Keep the position viewport-based and do not change the signup or dismiss handlers when adjusting placement.
+- Rationale: the map's dimensions and position vary across responsive layouts, while anchoring the banner bottom-left avoids the zoom controls consistently.
+
+### Warm itinerary accents (2026-11-28)
+- The day-heading rule/label, numbered stop badges (cards and map pins), and Google Maps primary actions use the Hero's warm amber `#f1b866` with dark `#10272b` text for contrast. Other map-navigation providers retain their existing styling.
+- Rationale: carry the Hero Card's warm accent through the itinerary's key day and stop navigation cues instead of the default cool brand blue.
+
+### Itinerary stop timeline (2026-11-28)
+- Stop cards in `components/result/stop-card.tsx` are open timeline entries, not bordered boxes. Their numbered badges sit over the continuous vertical line rendered by the day list in `components/result/timeline.tsx`; the selected/hovered entry gets only a subtle surface tint.
+- Reorder controls are subdued at rest and become fully visible on hover or keyboard focus. Their existing click, drag, and selection handlers remain unchanged.
+- Rationale: a continuous day-level route reads as one itinerary while preserving accessible, discoverable stop editing.
+
+### Substop timeline styling (2026-11-28)
+- Included-in-stop activities in `components/result/stop-card.tsx` use an indented open list with a subtle vertical rule and light separators instead of individual bordered cards. The activity icon and ticket link use warm amber styling, while existing map links and ticket URLs remain unchanged.
+- Hover and link transitions are disabled for reduced-motion preferences.
+- Rationale: nested activities should read as part of the parent stop's open itinerary timeline, not a second layer of boxed cards.
+
+### Editorial road-trip cost summary (2026-11-28)
+- `components/result/cost-summary.tsx` presents the localized cost heading as a warm, spaced eyebrow, the computed total as the primary figure, and distance/fuel/tolls as an open three-item summary instead of four KPI cards. Estimate details, toll breakdown, and travel alerts remain available in compact forms.
+- Cost formulas and all values continue to come from `lib/trip-metrics.ts`; the conditional `Get tickets` link remains driven by the existing substop ticket URL/query data.
+- Rationale: make the trip estimate read like an editorial travel quote while preserving every calculation and detail.
+
+### External planner travel ticket (2026-11)
+- The planner's travel ticket is an absolutely positioned sibling of the in-place wizard panel in `components/planner.tsx`, not a field or part of the form. It is pointer-transparent and only displayed at the `xl` breakpoint, where the space beside the form preserves the single-screen layout.
+- The ticket reads only the existing mode, road origin/destination or city, and days state. Road trips show the route; city trips show the city as the destination because the city form has no separate origin. The keyed ticket content gives essential-field changes a short refresh animation, disabled for reduced-motion preferences.
+- The old `WizardPreview` instances were removed from both configurators so the ticket is the single trip preview. No form state, handlers, generation payload, or API behavior changed.
+- Rationale: keep the trip summary visually distinct from editable controls while ensuring it cannot intercept clicks or constrain the wizard layout.
+
+### Planner form spacing fine-tune (2026-11-28)
+- The road-trip itinerary-type row gets a wider share than its duration column. Both road/city duration labels and compact steppers are left-aligned within their grid cell, matching the other form controls without stretching the stepper.
+- Step 4 extra panels use a compact minimum height and pace choices use three equal-width columns with a localized description of the selected rhythm. The vehicle tab places the vehicle and toll controls side-by-side, with the expandable technical details spanning the full panel, reducing unnecessary vertical movement between tabs.
+- The planner header action remains the same `closePlanner` callback but is labeled “Close” with an X icon, leaving the configurator’s lower-left “Back” as the only step-back action.
+- Rationale: improve balance and remove duplicate navigation wording without changing form state, payloads, or single-screen behavior.

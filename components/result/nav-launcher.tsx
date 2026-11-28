@@ -47,7 +47,7 @@ export function NavLauncher({ stop }: { stop: Stop | null }) {
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <NavButton href={googleMapsUrl(stop)} label="Google Maps" icon={<GoogleMapsLogo className="size-4" />} />
+            <NavButton href={googleMapsUrl(stop)} label="Google Maps" icon={<GoogleMapsLogo className="size-4" />} highlight />
             <NavButton href={wazeUrl(stop)} label="Waze" icon={<WazeLogo className="size-4" />} />
             <NavButton href={appleMapsUrl(stop)} label="Apple Maps" icon={<AppleLogo className="size-4" />} />
           </div>
@@ -61,13 +61,15 @@ export function NavLauncher({ stop }: { stop: Stop | null }) {
   )
 }
 
-function NavButton({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
+function NavButton({ href, label, icon, highlight = false }: { href: string; label: string; icon: React.ReactNode; highlight?: boolean }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand px-2 text-xs font-semibold text-brand-foreground transition hover:opacity-90"
+      className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition hover:opacity-90 ${
+        highlight ? "bg-[#f1b866] text-[#10272b]" : "bg-brand text-brand-foreground"
+      }`}
     >
       {icon}
       <span className="truncate">{label}</span>

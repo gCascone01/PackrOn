@@ -14,31 +14,27 @@ const pings = [
 export function GeneratingSkeleton({ trigger = 0 }: { trigger?: string | number }) {
   const { t } = useI18n()
   return (
-    <div className="flex flex-col gap-6" role="status" aria-live="polite">
+    <div className="flex flex-col gap-3" role="status" aria-live="polite">
       <div className="flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-brand-muted text-brand">
-          <Sparkles className="size-5 animate-pulse" />
+        <span className="flex size-8 items-center justify-center rounded-lg bg-brand-muted text-brand">
+          <Sparkles className="size-4 animate-pulse" />
         </span>
         <div>
-          <p className="font-display text-base font-bold text-foreground">{t("skeletonTitle")}</p>
-          <p className="text-sm text-muted-foreground">{t("skeletonBody")}</p>
+          <p className="font-display text-sm font-bold text-foreground">{t("skeletonTitle")}</p>
+          <p className="text-xs text-muted-foreground">{t("skeletonBody")}</p>
         </div>
       </div>
 
       <RouteRadar />
 
-      <TravelThought trigger={trigger} />
+      <TravelThought trigger={trigger} className="!min-h-4 !text-[10px]" />
 
-      <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-3 gap-2">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="rounded-2xl border border-border bg-card p-4">
-            <div className="mb-3 h-4 w-1/3 animate-pulse rounded bg-muted" />
-            <div className="h-3 w-full animate-pulse rounded bg-muted" />
-            <div className="mt-2 h-3 w-2/3 animate-pulse rounded bg-muted" />
-            <div className="mt-4 flex gap-2">
-              <div className="h-8 w-24 animate-pulse rounded-lg bg-muted" />
-              <div className="h-8 w-28 animate-pulse rounded-lg bg-muted" />
-            </div>
+          <div key={i} className="rounded-xl border border-border bg-card p-2.5">
+            <div className="mb-2 h-2.5 w-2/3 animate-pulse rounded bg-muted" />
+            <div className="h-2 w-full animate-pulse rounded bg-muted" />
+            <div className="mt-1.5 h-2 w-3/4 animate-pulse rounded bg-muted" />
           </div>
         ))}
       </div>
@@ -51,7 +47,7 @@ function RouteRadar() {
 
   return (
     <div
-      className="route-radar relative h-32 overflow-hidden rounded-2xl border border-brand/25 bg-brand-muted/45 shadow-inner shadow-brand/10"
+      className="route-radar relative h-20 overflow-hidden rounded-xl border border-brand/25 bg-brand-muted/45 shadow-inner shadow-brand/10"
       role="img"
       aria-label={t("radarLabel")}
     >

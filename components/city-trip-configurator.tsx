@@ -1,26 +1,28 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   Chip,
+  CrewSelector,
   Field,
   NumberStepper,
-  OptionCard,
-  StepProgress,
+  NoteQuickChips,
   TextArea,
   TextInput,
-  WizardPreview,
 } from "@/components/wizard-ui"
 import { TravelThought } from "@/components/travel-thought"
 import { Button } from "@/components/ui/button"
 import type { GenerateTripPayload } from "@/lib/types"
-import { ArrowRight, CalendarDays, Compass, FileText, Gauge, MapPin, Sparkles } from "lucide-react"
+import { ArrowRight, CalendarDays, Compass, MapPin, Sparkles } from "lucide-react"
 import { useI18n } from "@/components/locale-provider"
 import type { MessageKey } from "@/lib/i18n"
 
 const INTEREST_OPTIONS: Array<{ id: string; label: MessageKey }> = [
   { id: "art", label: "interestArt" },
+  { id: "coast", label: "interestCoast" },
+  { id: "nature", label: "interestNature" },
   { id: "food", label: "interestFood" },
+  { id: "offbeat", label: "interestOffbeat" },
   { id: "nightlife", label: "interestNightlife" },
   { id: "shopping", label: "interestShopping" },
   { id: "architecture", label: "interestArch" },
@@ -35,6 +37,7 @@ export type CityFormValue = {
   interests: string[]
   pace: string
   notes: string
+  crew: string[]
 }
 
 export const DEFAULT_CITY_FORM: CityFormValue = {
@@ -43,6 +46,7 @@ export const DEFAULT_CITY_FORM: CityFormValue = {
   interests: ["art", "food"],
   pace: "balanced",
   notes: "",
+  crew: ["couple"],
 }
 
 export function CityTripConfigurator({
@@ -61,20 +65,29 @@ export function CityTripConfigurator({
   onStepChange?: (step: number) => void
 }) {
   const { t } = useI18n()
-  const { city, days, interests, pace, notes } = value
+  const { city, days, interests, pace, notes, crew } = value
   const patch = (p: Partial<CityFormValue>) => onChange({ ...value, ...p })
   const setCity = (city: string) => patch({ city })
   const setDays = (days: number) => patch({ days })
   const setPace = (pace: string) => patch({ pace })
   const setNotes = (notes: string) => patch({ notes })
+  const setCrew = (crew: string[]) => patch({ crew })
   const [stepError, setStepError] = useState<string | null>(null)
+  const [extraGroup, setExtraGroup] = useState<"interests" | "pace" | "crew">("interests")
 
-  const steps = [t("cityStep1"), t("cityStep2")]
+  useEffect(() => {
+    setStepError(null)
+  }, [step])
+
   const paceOptions = [
     { id: "chill", title: t("cityChill") },
     { id: "balanced", title: t("cityBalanced") },
     { id: "packed", title: t("cityPacked") },
   ]
+  const paceDescription =
+    pace === "chill" ? t("paceRelaxDescription")
+      : pace === "packed" ? t("paceFastDescription")
+        : t("paceBalancedDescription")
 
   const toggle = (toggleValue: string) =>
     patch({
@@ -87,7 +100,7 @@ export function CityTripConfigurator({
 
   const changeStep = (nextStep: number) => {
     if (nextStep > step) {
-      if (step === 0) {
+      if (step === 1) {
         if (!city.trim()) {
           setStepError(t("cityRequired"))
           return
@@ -105,114 +118,144 @@ export function CityTripConfigurator({
       city: city.trim(),
       days,
       pace,
-      interests: interests.map((id) => t(INTEREST_OPTIONS.find((o) => o.id === id)!.label)),
+      interests: interests.map((id) => {
+        const option = INTEREST_OPTIONS.find((item) => item.id === id)
+        return option ? t(option.label) : id
+      }),
       notes: notes.trim(),
+      crew,
     })
   }
 
   return (
-    <div className="flex flex-col gap-7">
-      <StepProgress steps={steps} current={step} onSelect={changeStep} />
-
-      <WizardPreview
-        mode="city"
-        label={t("previewLabel")}
-        title={city.trim() || t("previewCity")}
-        detail={
-          interests.length > 0
-            ? interests
-                .slice(0, 2)
-                .map((id) => t(INTEREST_OPTIONS.find((option) => option.id === id)?.label ?? "interests"))
-                .join(" · ")
-            : t("previewInterests")
-        }
-          meta={`${days} ${t("daysShort")}`}
-        accent={pace === "chill" ? "green" : pace === "packed" ? "amber" : "brand"}
-      />
-
-      {step === 0 && (
-        <div key="city-step-0" className="animate-step-transition flex flex-col gap-6">
-          {stepError && (
-            <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm leading-relaxed text-destructive">
+    <div className={step === 0 ? "hidden" : "flex flex-col gap-3"}>
+      {step === 1 ? (
+        <div key="city-step-1" className="animate-step-transition flex flex-col gap-4">
+          {stepError ? (
+            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs text-destructive">
               {stepError}
             </div>
-          )}
-          <Field label={t("cityLabel")} icon={<MapPin className="size-4" />}>
-            <div className="relative">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <TextInput
-                className="pl-9"
-                placeholder={t("cityPlaceholder")}
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-              />
-            </div>
-          </Field>
+          ) : null}
 
-          <Field label={t("howManyDays")} icon={<CalendarDays className="size-4" />}>
-            <NumberStepper value={days} min={1} max={10} unit={t("daysUnit")} onChange={setDays} />
-          </Field>
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,0.75fr)] sm:items-end">
+            <Field label={t("cityLabel")} icon={<MapPin className="size-3.5" />}>
+              <div className="relative">
+                <MapPin className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <TextInput
+                  className="h-12 pl-10 text-base"
+                  placeholder={t("cityPlaceholder")}
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                />
+              </div>
+            </Field>
+            <Field label={t("howManyDays")} icon={<CalendarDays className="size-3.5" />}>
+              <div className="flex justify-start">
+                <NumberStepper value={days} min={1} max={10} unit={t("daysUnit")} onChange={setDays} />
+              </div>
+            </Field>
+          </div>
 
-          <Field label={t("notes")} hint={t("optional")} icon={<FileText className="size-4" />}>
+        </div>
+      ) : step === 2 ? (
+        <div key="city-step-2" className="animate-step-transition flex flex-col gap-4">
+          <Field label={t("notes")} icon={<Compass className="size-4" />}>
             <TextArea
-              placeholder={t("cityNotesPlaceholder")}
+              className="h-28 min-h-28 max-h-28 px-4 py-3 text-base"
+              placeholder={t("notesPlaceholder")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              rows={2}
             />
+            <p className="text-sm leading-relaxed text-muted-foreground">{t("notesHint")}</p>
+            <NoteQuickChips value={notes} onChange={setNotes} />
           </Field>
+        </div>
+      ) : (
+        <div key="city-step-3" className="animate-step-transition flex flex-col gap-3">
+          <div role="tablist" aria-label={t("customizeTitle")} className="planner-extra-tabs planner-extra-tabs-city grid grid-cols-3 gap-2">
+            {([
+              ["interests", t("interests")],
+              ["pace", t("dailyPace")],
+              ["crew", t("onboard")],
+            ] as const).map(([group, label]) => (
+              <button
+                key={group}
+                id={`city-extra-tab-${group}`}
+                type="button"
+                role="tab"
+                aria-selected={extraGroup === group}
+                aria-controls="city-extra-panel"
+                onClick={() => setExtraGroup(group)}
+                className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:px-3 sm:text-sm ${
+                  extraGroup === group
+                    ? "border-brand bg-brand-muted text-foreground"
+                    : "border-border bg-card/60 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div id="city-extra-panel" role="tabpanel" aria-labelledby={`city-extra-tab-${extraGroup}`} className="min-h-36 rounded-2xl border border-border bg-card/35 p-3 sm:p-4">
+            {extraGroup === "interests" ? (
+            <Field label={t("interests")} hint={t("multiSelect")} icon={<Compass className="size-3.5" />}>
+              <div className="flex flex-wrap gap-2">
+                {INTEREST_OPTIONS.map((option) => (
+                  <Chip key={option.id} active={interests.includes(option.id)} onClick={() => toggle(option.id)} className="px-3 py-2 text-sm">
+                    {t(option.label)}
+                  </Chip>
+                ))}
+              </div>
+            </Field>
+            ) : null}
+            {extraGroup === "pace" ? (
+            <Field label={t("dailyPace")} icon={<CalendarDays className="size-3.5" />}>
+            <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-3 gap-2">
+                {paceOptions.map((option) => (
+                  <Chip key={option.id} active={pace === option.id} onClick={() => setPace(option.id)} className="w-full justify-center px-2 py-2.5 text-sm">
+                    {option.title}
+                  </Chip>
+                ))}
+              </div>
+              <p aria-live="polite" className="text-center text-xs leading-relaxed text-muted-foreground">
+                {paceDescription}
+              </p>
+            </div>
+          </Field>
+            ) : null}
+            {extraGroup === "crew" ? (
+              <Field label={t("onboard")} hint={t("crewHint")} icon={<MapPin className="size-3.5" />}>
+                <CrewSelector crew={crew} onChange={setCrew} />
+              </Field>
+            ) : null}
+          </div>
         </div>
       )}
 
-      {step === 1 && (
-        <div key="city-step-1" className="animate-step-transition flex flex-col gap-6">
-          <Field label={t("interests")} hint={t("multiSelect")} icon={<Compass className="size-4" />}>
-            <div className="flex flex-wrap gap-2">
-              {INTEREST_OPTIONS.map((c) => (
-                <Chip key={c.id} active={interests.includes(c.id)} onClick={() => toggle(c.id)}>
-                  {t(c.label)}
-                </Chip>
-              ))}
-            </div>
-          </Field>
-
-          <Field label={t("dailyPace")} icon={<Gauge className="size-4" />}>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {paceOptions.map((p) => (
-                <OptionCard key={p.id} active={pace === p.id} onClick={() => setPace(p.id)} title={p.title} />
-              ))}
-            </div>
-          </Field>
-        </div>
-      )}
-
-      <div className="flex items-center justify-between gap-3 border-t border-border pt-6">
-        <Button
-          type="button"
-          variant="ghost"
-          size="lg"
-          onClick={() => changeStep(Math.max(0, step - 1))}
-          disabled={step === 0 || loading}
-        >
-          {t("back")}
-        </Button>
-        {step < steps.length - 1 ? (
-          <Button type="button" size="lg" className="animate-hero-reveal [animation-delay:160ms]" onClick={() => changeStep(step + 1)}>
-            {t("continue")}
-            <ArrowRight className="size-4" />
+      {step > 0 ? (
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <Button type="button" variant="ghost" onClick={() => changeStep(step - 1)} disabled={loading}>
+            <ArrowRight className="size-3.5 rotate-180" />
+            {t("back")}
           </Button>
-        ) : (
-          <div className="flex flex-col items-end gap-1">
-            <Button type="button" size="lg" className="animate-hero-reveal [animation-delay:160ms]" onClick={submit} disabled={loading || !canGenerate}>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {step < 3 ? (
+              <Button type="button" variant="outline" onClick={() => changeStep(step + 1)} disabled={loading}>
+                {t("continue")}
+                <ArrowRight className="size-4" />
+              </Button>
+            ) : null}
+            <Button type="button" onClick={submit} disabled={loading || !canGenerate}>
               <Sparkles className="size-4" />
               {loading ? t("generating") : t("generate")}
             </Button>
-            {!canGenerate ? (
-              <span className="text-xs text-muted-foreground">{t("generateNeedCity")}</span>
-            ) : null}
           </div>
-        )}
-      </div>
-      <TravelThought trigger={step} className="pb-1" />
+        </div>
+      ) : null}
+      {step > 0 ? <TravelThought trigger={step} className="!min-h-4 !text-xs" /> : null}
     </div>
   )
 }

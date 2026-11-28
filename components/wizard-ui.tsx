@@ -5,15 +5,14 @@ import {
   Building2,
   CarFront,
   Check,
-  Compass,
   Minus,
-  Mountain,
   Plus,
   Route,
   Sparkles,
 } from "lucide-react"
 import { useI18n } from "@/components/locale-provider"
 import { cn } from "@/lib/utils"
+import type { MessageKey } from "@/lib/i18n"
 
 export function Field({
   label,
@@ -27,13 +26,13 @@ export function Field({
   children: ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
         <label className="flex items-center gap-2 text-sm font-semibold text-foreground">
           {icon ? <span className="text-brand">{icon}</span> : null}
           {label}
         </label>
-        {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
+        {hint ? <span className="text-[10px] text-muted-foreground">{hint}</span> : null}
       </div>
       {children}
     </div>
@@ -101,6 +100,84 @@ export function Chip({
   )
 }
 
+export function NoteQuickChips({
+  value,
+  onChange,
+}: {
+  value: string
+  onChange: (value: string) => void
+}) {
+  const { t } = useI18n()
+  const suggestions = [
+    { label: "noteChipAvoid", text: "noteTextAvoid" },
+    { label: "noteChipStops", text: "noteTextStops" },
+    { label: "noteChipCalm", text: "noteTextCalm" },
+  ] as const
+
+  const append = (text: MessageKey) => {
+    const phrase = t(text)
+    if (value.includes(phrase)) return
+    const current = value.trim().replace(/[.!?;,\s]+$/, "")
+    onChange(current ? `${current}; ${phrase}` : phrase)
+  }
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {suggestions.map((suggestion) => (
+        <Chip
+          key={suggestion.label}
+          onClick={() => append(suggestion.text)}
+          className="px-3 py-1.5 text-xs"
+        >
+          {t(suggestion.label)}
+        </Chip>
+      ))}
+    </div>
+  )
+}
+
+export function CrewSelector({
+  crew,
+  onChange,
+}: {
+  crew: string[]
+  onChange: (crew: string[]) => void
+}) {
+  const { t } = useI18n()
+  const options = [
+    { id: "solo", label: "crewSolo" },
+    { id: "couple", label: "crewCouple" },
+    { id: "family", label: "crewFamily" },
+    { id: "friends", label: "crewFriends" },
+    { id: "dog", label: "crewDog" },
+  ] as const
+
+  const select = (id: string) => {
+    if (id === "dog") {
+      onChange(crew.includes(id) ? crew.filter((item) => item !== id) : [...crew, id])
+    } else if (crew.includes(id)) {
+      onChange(crew.filter((item) => item !== id))
+    } else {
+      onChange([...crew.filter((item) => item === "dog"), id])
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {options.map((option) => (
+        <Chip
+          key={option.id}
+          active={crew.includes(option.id)}
+          onClick={() => select(option.id)}
+          className="px-3 py-2 text-sm"
+        >
+          {t(option.label)}
+        </Chip>
+      ))}
+    </div>
+  )
+}
+
 export function OptionCard({
   active,
   onClick,
@@ -154,13 +231,13 @@ export function NumberStepper({
   const dec = () => onChange(Math.max(min, value - 1))
   const inc = () => onChange(Math.min(max, value + 1))
   return (
-    <div className="inline-flex h-11 items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-xs transition-all duration-200 hover:border-brand/35 hover:shadow-sm">
+    <div className="inline-flex h-12 items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-xs transition-all duration-200 hover:border-brand/35 hover:shadow-sm">
       <button
         type="button"
         onClick={dec}
         disabled={value <= min}
         aria-label={t("decrease")}
-        className="flex size-9 items-center justify-center rounded-lg text-foreground outline-none transition-all duration-200 hover:bg-brand-muted hover:text-brand active:scale-90 focus-visible:ring-3 focus-visible:ring-brand/20 disabled:pointer-events-none disabled:opacity-40"
+        className="flex size-10 items-center justify-center rounded-lg text-foreground outline-none transition-all duration-200 hover:bg-brand-muted hover:text-brand active:scale-90 focus-visible:ring-3 focus-visible:ring-brand/20 disabled:pointer-events-none disabled:opacity-40"
       >
         <Minus className="size-4" />
       </button>
@@ -172,7 +249,7 @@ export function NumberStepper({
         onClick={inc}
         disabled={value >= max}
         aria-label={t("increase")}
-        className="flex size-9 items-center justify-center rounded-lg text-foreground outline-none transition-all duration-200 hover:bg-brand-muted hover:text-brand active:scale-90 focus-visible:ring-3 focus-visible:ring-brand/20 disabled:pointer-events-none disabled:opacity-40"
+        className="flex size-10 items-center justify-center rounded-lg text-foreground outline-none transition-all duration-200 hover:bg-brand-muted hover:text-brand active:scale-90 focus-visible:ring-3 focus-visible:ring-brand/20 disabled:pointer-events-none disabled:opacity-40"
       >
         <Plus className="size-4" />
       </button>
@@ -246,7 +323,7 @@ export function StepProgress({
               </span>
               <span
                 className={cn(
-                  "hidden min-w-0 truncate text-sm font-medium sm:block",
+                  "min-w-0 truncate text-[11px] font-medium",
                   active && "font-semibold text-foreground",
                   done && !active && "text-foreground",
                   !done && !active && "text-muted-foreground",
@@ -309,51 +386,33 @@ export function WizardPreview({
   label: string
 }) {
   const Icon = icon ? null : mode === "road" ? CarFront : Building2
+  const accentColor = {
+    brand: "text-brand",
+    amber: "text-amber-300",
+    green: "text-emerald-300",
+  }[accent]
 
   return (
     <aside
       aria-label={label}
-      className={cn(
-        "relative overflow-hidden rounded-2xl border p-4 shadow-sm transition-colors duration-500",
-        accent === "amber" && "border-amber-300/60 bg-amber-50/70",
-        accent === "green" && "border-emerald-300/60 bg-emerald-50/70",
-        accent === "brand" && "border-brand/20 bg-brand-muted/45",
-      )}
+      className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card/60 px-3 py-2"
     >
-      <div className="relative z-10 flex items-center gap-4">
-        <div
-          className={cn(
-            "relative flex size-14 shrink-0 items-center justify-center rounded-2xl border bg-card shadow-sm transition-all duration-500",
-            accent === "amber" && "border-amber-300 text-amber-700",
-            accent === "green" && "border-emerald-300 text-emerald-700",
-            accent === "brand" && "border-brand/25 text-brand",
-          )}
-        >
-          <span className="absolute inset-1.5 rounded-xl border border-dashed border-current/20" aria-hidden="true" />
-          {icon ?? (Icon ? <Icon className="size-6" /> : null)}
+      <div className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted", accentColor)}>
+        {icon ?? (Icon ? <Icon className="size-4" /> : null)}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="mb-0.5 flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+          <Sparkles className="size-2.5 text-brand" />
+          {label}
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="mb-1 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            <Sparkles className="size-3 text-brand" />
-            {label}
-          </div>
-          <div className="truncate text-sm font-semibold text-foreground">{title}</div>
-          <div className="truncate text-xs text-muted-foreground">{detail}</div>
-        </div>
-        <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
-          <Route className="size-4 text-muted-foreground" />
-          <span className="text-xs font-medium text-muted-foreground">{meta}</span>
+        <div className="truncate text-xs font-semibold text-foreground">
+          {title} <span className="text-muted-foreground">{mode === "road" ? "→" : "·"}</span> {detail}
         </div>
       </div>
-      <div className="relative mt-4 h-6" aria-hidden="true">
-        <div className="absolute left-0 right-0 top-3 h-px bg-current/15" />
-        <div className="absolute left-[8%] top-[7px] size-3 rounded-full border-2 border-current bg-card" />
-        <div className="absolute left-[48%] top-[7px] size-3 rounded-full border-2 border-current bg-card" />
-        <div className="absolute right-[8%] top-[7px] size-3 rounded-full border-2 border-current bg-card" />
-        <div className="absolute left-[8%] top-[3px] h-2 w-[40%] rounded-full bg-current/20" />
+      <div className="flex shrink-0 items-center gap-1 text-[10px] font-medium text-muted-foreground">
+        <Route className="size-3" />
+        <span>{meta}</span>
       </div>
-      <Mountain className="absolute -bottom-8 -right-2 size-28 rotate-[-8deg] text-current/10" aria-hidden="true" />
-      {mode === "city" ? <Compass className="absolute -right-2 top-3 size-16 text-current/10" aria-hidden="true" /> : null}
     </aside>
   )
 }

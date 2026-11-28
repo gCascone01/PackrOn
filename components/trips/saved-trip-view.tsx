@@ -115,8 +115,8 @@ export function SavedTripView({ tripId, publicView = false }: { tripId: string; 
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <SiteHeader />
+      <div className="itinerary-theme min-h-screen">
+        <SiteHeader scenic />
         <main className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-16 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" /> {t("authWorking")}
         </main>
@@ -126,8 +126,8 @@ export function SavedTripView({ tripId, publicView = false }: { tripId: string; 
 
   if (!configured) {
     return (
-      <div className="min-h-screen bg-background">
-        <SiteHeader />
+      <div className="itinerary-theme min-h-screen">
+        <SiteHeader scenic />
         <main className="mx-auto max-w-3xl px-4 py-16">
           <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {t("authNotConfigured")}
@@ -139,8 +139,8 @@ export function SavedTripView({ tripId, publicView = false }: { tripId: string; 
 
   if (!user && !publicView) {
     return (
-      <div className="min-h-screen bg-background">
-        <SiteHeader />
+      <div className="itinerary-theme min-h-screen">
+        <SiteHeader scenic />
         <main className="mx-auto max-w-md px-4 py-16 text-center">
           <p className="text-sm text-muted-foreground">{t("tripsSignInPrompt")}</p>
           <Button size="lg" className="mt-4" onClick={() => setDialogOpen(true)}>
@@ -154,8 +154,8 @@ export function SavedTripView({ tripId, publicView = false }: { tripId: string; 
 
   if (error || (itinerary === null && error !== null)) {
     return (
-      <div className="min-h-screen bg-background">
-        <SiteHeader />
+      <div className="itinerary-theme min-h-screen">
+        <SiteHeader scenic />
         <main className="mx-auto max-w-3xl px-4 py-16">
           <p role="alert" className="text-base text-muted-foreground">{error ?? t("sharedInvalid")}</p>
           <Button size="lg" className="mt-6" onClick={() => router.push(tripsHref)}>
@@ -168,8 +168,8 @@ export function SavedTripView({ tripId, publicView = false }: { tripId: string; 
 
   if (!itinerary) {
     return (
-      <div className="min-h-screen bg-background">
-        <SiteHeader />
+      <div className="itinerary-theme min-h-screen">
+        <SiteHeader scenic />
         <main className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-16 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" /> {t("sharedLoading")}
         </main>
@@ -178,8 +178,8 @@ export function SavedTripView({ tripId, publicView = false }: { tripId: string; 
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <SiteHeader onBrandClick={() => router.push(homeHref)} />
+    <div className="itinerary-theme min-h-screen">
+    <SiteHeader scenic onBrandClick={() => router.push(homeHref)} />
       {publicView ? (
         <AuthDialog
           open={dialogOpen}
@@ -210,14 +210,20 @@ export function SavedTripView({ tripId, publicView = false }: { tripId: string; 
       {/* Signup banner for every logged-out public viewer: orphans get claimed
         after signup, foreign-owned trips get the save-copy flow instead. */}
       {publicView && !user && !bannerDismissed ? (
-        <div className="fixed bottom-5 left-1/2 z-50 flex w-max max-w-[calc(100vw_-_2rem)] -translate-x-1/2 items-center justify-between gap-3 rounded-full border border-border bg-background/90 px-4 py-3 shadow-2xl backdrop-blur-md sm:bottom-8 sm:gap-4 sm:px-6">
-          <p className="min-w-0 text-xs font-medium text-foreground sm:text-sm">{t("guestTripBanner")}</p>
-          <Button size="sm" className="shrink-0" onClick={() => setDialogOpen(true)}>{t("authSignup")}</Button>
+        <div className="fixed bottom-4 left-4 z-[1100] flex w-72 max-w-[calc(100vw_-_2rem)] items-center gap-2.5 rounded-2xl border border-white/15 bg-[#10272b]/95 p-2.5 shadow-xl shadow-black/20 backdrop-blur-xl max-[359px]:top-20 max-[359px]:bottom-auto sm:bottom-6 sm:left-6 lg:bottom-6 lg:left-6 lg:right-auto lg:w-72">
+          <p className="min-w-0 flex-1 text-xs leading-snug font-medium text-white/85">{t("guestTripBanner")}</p>
+          <Button
+            size="sm"
+            className="h-8 shrink-0 px-3 text-xs motion-reduce:transition-none motion-reduce:transform-none"
+            onClick={() => setDialogOpen(true)}
+          >
+            {t("authSignup")}
+          </Button>
           <button
             type="button"
             onClick={dismissBanner}
             aria-label={t("close")}
-            className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none"
           >
             <X className="size-4" />
           </button>
