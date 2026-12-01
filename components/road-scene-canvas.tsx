@@ -198,6 +198,7 @@ export function RoadSceneCanvas() {
     if (!canvas || !context) return
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const pointerPreference = window.matchMedia("(hover: hover) and (pointer: fine)")
     const pointer = { x: -1000, y: -1000 }
     const roadResponse = ROUTES.map(() => 0)
     const headlightProximity = ROUTES.map(() => 0)
@@ -211,6 +212,18 @@ export function RoadSceneCanvas() {
     let frame = 0
     let lastFrameTimestamp = 0
     let reducedMotion = motionPreference.matches
+    let pointerInteractionEnabled = pointerPreference.matches
+
+    const resetPointerInteraction = () => {
+      pointer.x = -1000
+      pointer.y = -1000
+      roadResponse.fill(0)
+      headlightProximity.fill(0)
+      flashStates.forEach((state) => {
+        state.wasNear = false
+        state.startedAt = Number.NEGATIVE_INFINITY
+      })
+    }
 
     const draw = (timestamp: number) => {
       if (!width || !height) return
@@ -223,12 +236,16 @@ export function RoadSceneCanvas() {
       ROUTES.forEach((route, index) => {
         const points = routePoints[index]
         let nearestDistance = Number.POSITIVE_INFINITY
-        if (!reducedMotion && pointer.x >= 0 && pointer.x <= width && pointer.y >= 0 && pointer.y <= height) {
+        const pointerInside = pointerInteractionEnabled
+          && pointer.x >= 0 && pointer.x <= width && pointer.y >= 0 && pointer.y <= height
+        if (!reducedMotion && pointerInside) {
           for (const [x, y] of points) {
             nearestDistance = Math.min(nearestDistance, Math.hypot(pointer.x - x, pointer.y - y))
           }
         }
-        const target = smoothstep(1 - nearestDistance / ROAD_HOVER_RADIUS)
+        const target = pointerInside && !reducedMotion
+          ? smoothstep(1 - nearestDistance / ROAD_HOVER_RADIUS)
+          : 0
         const current = roadResponse[index]
         const easing = 1 - Math.exp(-deltaMs / 120)
         roadResponse[index] = current + (target - current) * easing
@@ -272,16 +289,18 @@ export function RoadSceneCanvas() {
         const magnitude = Math.hypot(car.dx, car.dy) || 1
         const normalX = -car.dy / magnitude
         const normalY = car.dx / magnitude
-        const pointerDistance = Math.hypot(pointer.x - car.x, pointer.y - car.y)
-        const mousePull = Math.max(0, 1 - pointerDistance / 240)
-          * ((pointer.x - car.x) * normalX + (pointer.y - car.y) * normalY)
+        const pointerInside = pointerInteractionEnabled
+          && pointer.x >= 0 && pointer.x <= width && pointer.y >= 0 && pointer.y <= height
+        const mousePull = pointerInside
+          ? Math.max(0, 1 - Math.hypot(pointer.x - car.x, pointer.y - car.y) / 240)
+            * ((pointer.x - car.x) * normalX + (pointer.y - car.y) * normalY)
+          : 0
         const mouseShift = Math.max(-8, Math.min(8, mousePull * 0.06))
         const laneChange = Math.sin(time * 1.2 + index * 2.1) * 4 + mouseShift
         const bob = reducedMotion ? 0 : Math.sin(time * 3.2 + index) * 2.5
         const x = car.x + normalX * laneChange
         const y = car.y + normalY * laneChange + bob
         const flashState = flashStates[index]
-        const pointerInside = pointer.x >= 0 && pointer.x <= width && pointer.y >= 0 && pointer.y <= height
         const headlightDistance = Math.hypot(pointer.x - x, pointer.y - y)
         const isNear = !reducedMotion && pointerInside && headlightDistance <= HEADLIGHT_RADIUS
         if (isNear && !flashState.wasNear) {
@@ -330,9 +349,18 @@ export function RoadSceneCanvas() {
     }
 
     const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") {
+        resetPointerInteraction()
+        return
+      }
+      if (!pointerInteractionEnabled) return
       const bounds = canvas.getBoundingClientRect()
       pointer.x = event.clientX - bounds.left
       pointer.y = event.clientY - bounds.top
+    }
+    const onPointerPreferenceChange = (event: MediaQueryListEvent) => {
+      pointerInteractionEnabled = event.matches
+      if (!pointerInteractionEnabled) resetPointerInteraction()
     }
     const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
       reducedMotion = event.matches
@@ -350,6 +378,7 @@ export function RoadSceneCanvas() {
     const resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(canvas)
     window.addEventListener("pointermove", onPointerMove, { passive: true })
+    pointerPreference.addEventListener("change", onPointerPreferenceChange)
     motionPreference.addEventListener("change", onMotionPreferenceChange)
     resize()
     startAnimation()
@@ -357,6 +386,7 @@ export function RoadSceneCanvas() {
     return () => {
       resizeObserver.disconnect()
       window.removeEventListener("pointermove", onPointerMove)
+      pointerPreference.removeEventListener("change", onPointerPreferenceChange)
       motionPreference.removeEventListener("change", onMotionPreferenceChange)
       if (frame) window.cancelAnimationFrame(frame)
     }

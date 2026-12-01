@@ -59,6 +59,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - On the home route the compact header is a translucent, blurred dark surface with light navigation/actions; other routes retain the regular theme-based header. The hero and planner slide vertically in opposite directions with a natural easing curve; their headings subtly breathe through tracking and transform changes, all disabled under reduced-motion preference. Desktop hero spacing is tuned to fit typical laptop viewports without clipping its feature cards; the planner settings are compacted to fit the same viewport without page or panel scrolling. A short-mobile-height breakpoint further tightens nonessential spacing while keeping planner controls and actions visible (only decorative travel-thought copy is suppressed there).
 - The new landing eyebrow and CTA are localized in `lib/i18n.ts`. Authentication, passkeys, site navigation, and result routes remain unchanged.
 - Rationale: give the app a clear visual entrance and interactive road motif without rewriting or hiding the itinerary planner's existing functionality.
+- Pointer-reactive road widening, headlight pulses, and car deviation are enabled only for mouse input on hover-capable fine-pointer devices; touch input clears the interaction state. The continuous decorative road/car animation remains unchanged on touch devices.
 
 ## Architecture
 
