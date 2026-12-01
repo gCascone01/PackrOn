@@ -66,14 +66,14 @@ function ExampleCard({
   cta: string
 }) {
   return (
-    <article className="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm shadow-black/[0.03]">
-      <span className="flex size-10 items-center justify-center rounded-xl bg-brand-muted text-brand">
+    <article className="flex flex-col rounded-3xl border border-white/10 bg-[#10272b]/55 p-6 shadow-lg shadow-black/10 backdrop-blur-md">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-white/10 text-[#f1b866]">
         <Icon className="size-5" />
       </span>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-brand">{kicker}</p>
-      <h2 className="mt-1 font-display text-xl font-bold text-foreground">{title}</h2>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
-      <Button type="button" className="mt-5 w-fit" onClick={onOpen}>
+      <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#f1b866]">{kicker}</p>
+      <h2 className="mt-1 font-display text-xl font-bold text-white">{title}</h2>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-white/65">{body}</p>
+      <Button type="button" className="mt-5 w-fit rounded-full bg-[#f1b866] text-[#18292c] hover:bg-[#f5c77e]" onClick={onOpen}>
         {cta}
         <ArrowRight className="size-4" />
       </Button>

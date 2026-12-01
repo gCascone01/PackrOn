@@ -289,6 +289,11 @@
   color: rgb(255 255 255 / 68%);
 }
 
+.home-header-actions [role="group"] button[aria-pressed="true"] {
+  background-color: #f1b866;
+  color: #10272b;
+}
+
 .home-header-actions > a {
   color: rgb(255 255 255 / 76%);
 }
@@ -323,6 +328,31 @@
     linear-gradient(115deg, rgb(8 25 28 / 30%), transparent 48%, rgb(8 25 28 / 35%));
 }
 
+@media (min-width: 768px) and (min-height: 700px) {
+  .marketing-single-screen {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .marketing-single-screen main {
+    height: calc(100dvh - 3.5625rem);
+    min-height: 0;
+  }
+
+  .marketing-single-screen .marketing-content {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 1.75rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .marketing-single-screen .marketing-content-body {
+    margin-top: 1.25rem;
+  }
+}
+
 .auth-surface {
   color-scheme: dark;
   --background: oklch(0.27 0.007 260);
@@ -331,8 +361,8 @@
   --card-foreground: oklch(0.92 0.005 260);
   --popover: oklch(0.31 0.008 260);
   --popover-foreground: oklch(0.92 0.005 260);
-  --primary: oklch(0.72 0.12 224);
-  --primary-foreground: oklch(0.2 0.04 230);
+  --primary: #f1b866;
+  --primary-foreground: #10272b;
   --secondary: oklch(0.33 0.009 260);
   --secondary-foreground: oklch(0.92 0.005 260);
   --muted: oklch(0.33 0.009 260);
@@ -342,14 +372,38 @@
   --destructive: oklch(0.71 0.17 22);
   --border: oklch(0.92 0.005 260 / 16%);
   --input: oklch(0.92 0.005 260 / 20%);
-  --ring: oklch(0.72 0.12 224);
-  --brand: oklch(0.72 0.12 224);
-  --brand-foreground: oklch(0.2 0.04 230);
-  --brand-muted: oklch(0.33 0.01 260);
+  --ring: #f1b866;
+  --brand: #f1b866;
+  --brand-foreground: #10272b;
+  --brand-muted: rgb(241 184 102 / 14%);
   border-color: rgb(255 255 255 / 14%);
   background: linear-gradient(145deg, rgb(22 46 50 / 94%), rgb(11 26 29 / 94%));
   box-shadow: 0 28px 90px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 5%);
   backdrop-filter: blur(24px);
+}
+
+.auth-surface [role="tab"][aria-selected="true"] {
+  background: #f1b866;
+  color: #10272b;
+}
+
+.auth-surface [role="tab"][aria-selected="false"] {
+  color: rgb(243 245 239 / 62%);
+}
+
+.auth-surface input {
+  background: rgb(255 255 255 / 7%);
+  border-color: rgb(255 255 255 / 16%);
+  color: #edf5f2;
+}
+
+.auth-surface input::placeholder {
+  color: rgb(220 233 229 / 42%);
+}
+
+.auth-surface input:focus-visible {
+  border-color: #f1b866;
+  box-shadow: 0 0 0 3px rgb(241 184 102 / 18%);
 }
 
 @keyframes auth-route-from-left {
