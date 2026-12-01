@@ -60,6 +60,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The new landing eyebrow and CTA are localized in `lib/i18n.ts`. Authentication, passkeys, site navigation, and result routes remain unchanged.
 - Rationale: give the app a clear visual entrance and interactive road motif without rewriting or hiding the itinerary planner's existing functionality.
 - Pointer-reactive road widening, headlight pulses, and car deviation are enabled only for mouse input on hover-capable fine-pointer devices; touch input clears the interaction state. The continuous decorative road/car animation remains unchanged on touch devices.
+- The homepage root is fixed to the dynamic viewport (`h-dvh`) and clips overflow on both axes. Keep this lock scoped to `Planner`; other routes need normal document scrolling.
 
 ## Architecture
 
