@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { nextRoadSceneQuality, type RoadSceneQuality } from "@/lib/road-scene-performance"
 
 type Point = readonly [number, number]
 type Segment = readonly [Point, Point, Point, Point]
@@ -211,8 +212,15 @@ export function RoadSceneCanvas() {
     let height = 0
     let frame = 0
     let lastFrameTimestamp = 0
+    let lastDrawTimestamp = 0
     let reducedMotion = motionPreference.matches
     let pointerInteractionEnabled = pointerPreference.matches
+    let canvasVisible = true
+    let pageVisible = document.visibilityState === "visible"
+    let quality: RoadSceneQuality = 0
+    const drawSamples: number[] = []
+
+    const isCanvasActive = () => canvasVisible && pageVisible
 
     const resetPointerInteraction = () => {
       pointer.x = -1000
@@ -226,7 +234,8 @@ export function RoadSceneCanvas() {
     }
 
     const draw = (timestamp: number) => {
-      if (!width || !height) return
+      if (!width || !height) return 0
+      const drawStartedAt = performance.now()
       const deltaMs = lastFrameTimestamp ? Math.min(timestamp - lastFrameTimestamp, 80) : 16.7
       lastFrameTimestamp = timestamp
       const time = reducedMotion ? 0 : timestamp / 1000
@@ -235,26 +244,27 @@ export function RoadSceneCanvas() {
 
       ROUTES.forEach((route, index) => {
         const points = routePoints[index]
-        let nearestDistance = Number.POSITIVE_INFINITY
         const pointerInside = pointerInteractionEnabled
           && pointer.x >= 0 && pointer.x <= width && pointer.y >= 0 && pointer.y <= height
-        if (!reducedMotion && pointerInside) {
+        let target = 0
+        if (quality < 2 && !reducedMotion && pointerInside) {
+          let nearestDistance = Number.POSITIVE_INFINITY
           for (const [x, y] of points) {
             nearestDistance = Math.min(nearestDistance, Math.hypot(pointer.x - x, pointer.y - y))
           }
+          target = smoothstep(1 - nearestDistance / ROAD_HOVER_RADIUS)
         }
-        const target = pointerInside && !reducedMotion
-          ? smoothstep(1 - nearestDistance / ROAD_HOVER_RADIUS)
-          : 0
         const current = roadResponse[index]
         const easing = 1 - Math.exp(-deltaMs / 120)
-        roadResponse[index] = current + (target - current) * easing
-        drawRoadProximity(
-          context,
-          points,
-          [pointer.x, pointer.y],
-          roadResponse[index],
-        )
+        roadResponse[index] = quality < 2 ? current + (target - current) * easing : 0
+        if (quality < 2) {
+          drawRoadProximity(
+            context,
+            points,
+            [pointer.x, pointer.y],
+            roadResponse[index],
+          )
+        }
 
         routePath(context, route, width, height)
         context.lineCap = "round"
@@ -300,19 +310,24 @@ export function RoadSceneCanvas() {
         const bob = reducedMotion ? 0 : Math.sin(time * 3.2 + index) * 2.5
         const x = car.x + normalX * laneChange
         const y = car.y + normalY * laneChange + bob
-        const flashState = flashStates[index]
-        const headlightDistance = Math.hypot(pointer.x - x, pointer.y - y)
-        const isNear = !reducedMotion && pointerInside && headlightDistance <= HEADLIGHT_RADIUS
-        if (isNear && !flashState.wasNear) {
-          flashState.startedAt = timestamp
+        if (quality === 0) {
+          const flashState = flashStates[index]
+          const headlightDistance = Math.hypot(pointer.x - x, pointer.y - y)
+          const isNear = !reducedMotion && pointerInside && headlightDistance <= HEADLIGHT_RADIUS
+          if (isNear && !flashState.wasNear) {
+            flashState.startedAt = timestamp
+          }
+          flashState.wasNear = isNear
+          const targetProximity = isNear ? smoothstep(1 - headlightDistance / HEADLIGHT_RADIUS) : 0
+          const currentProximity = headlightProximity[index]
+          const proximityEase = 1 - Math.exp(-deltaMs / (targetProximity < currentProximity ? 170 : 90))
+          headlightProximity[index] = currentProximity + (targetProximity - currentProximity) * proximityEase
+          const flash = doubleFlashIntensity(timestamp - flashState.startedAt)
+          drawHeadlights(context, x, y, car.angle, flash * headlightProximity[index])
+        } else {
+          flashStates[index].wasNear = false
+          headlightProximity[index] = 0
         }
-        flashState.wasNear = isNear
-        const targetProximity = isNear ? smoothstep(1 - headlightDistance / HEADLIGHT_RADIUS) : 0
-        const currentProximity = headlightProximity[index]
-        const proximityEase = 1 - Math.exp(-deltaMs / (targetProximity < currentProximity ? 170 : 90))
-        headlightProximity[index] = currentProximity + (targetProximity - currentProximity) * proximityEase
-        const flash = doubleFlashIntensity(timestamp - flashState.startedAt)
-        drawHeadlights(context, x, y, car.angle, flash * headlightProximity[index])
         drawCar(
           context,
           x,
@@ -321,29 +336,46 @@ export function RoadSceneCanvas() {
           CAR_COLORS[index],
         )
       })
+      return performance.now() - drawStartedAt
     }
 
     const animate = (timestamp: number) => {
-      draw(timestamp)
-      if (!reducedMotion) frame = window.requestAnimationFrame(animate)
+      if (quality === 3 && timestamp - lastDrawTimestamp < 1000 / 30) {
+        frame = window.requestAnimationFrame(animate)
+        return
+      }
+
+      lastDrawTimestamp = timestamp
+      drawSamples.push(draw(timestamp))
+      if (drawSamples.length > 12) drawSamples.shift()
+      const nextQuality = nextRoadSceneQuality(drawSamples, quality)
+      if (nextQuality !== quality) {
+        quality = nextQuality
+        drawSamples.length = 0
+        if (quality >= 2) resize()
+      }
+      if (!reducedMotion && isCanvasActive()) frame = window.requestAnimationFrame(animate)
     }
 
     const resize = () => {
       const bounds = canvas.getBoundingClientRect()
       width = bounds.width
       height = bounds.height
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dprLimit = quality >= 3 ? 1 : quality >= 2 ? 1.5 : 2
+      const dpr = Math.min(window.devicePixelRatio || 1, dprLimit)
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       context.setTransform(dpr, 0, 0, dpr, 0, 0)
       routePoints = ROUTES.map((route) => sampleRoutePoints(route, width, height))
-      if (reducedMotion) draw(0)
+      if (reducedMotion && isCanvasActive()) draw(0)
     }
 
     const startAnimation = () => {
       if (frame) window.cancelAnimationFrame(frame)
       frame = 0
       lastFrameTimestamp = 0
+      lastDrawTimestamp = 0
+      if (!isCanvasActive()) return
       if (reducedMotion) draw(0)
       else frame = window.requestAnimationFrame(animate)
     }
@@ -353,7 +385,7 @@ export function RoadSceneCanvas() {
         resetPointerInteraction()
         return
       }
-      if (!pointerInteractionEnabled) return
+      if (!pointerInteractionEnabled || !canvasVisible) return
       const bounds = canvas.getBoundingClientRect()
       pointer.x = event.clientX - bounds.left
       pointer.y = event.clientY - bounds.top
@@ -374,10 +406,22 @@ export function RoadSceneCanvas() {
       }
       startAnimation()
     }
+    const onVisibilityChange = () => {
+      pageVisible = document.visibilityState === "visible"
+      if (!pageVisible) resetPointerInteraction()
+      startAnimation()
+    }
 
     const resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(canvas)
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      canvasVisible = entry.isIntersecting
+      if (!canvasVisible) resetPointerInteraction()
+      startAnimation()
+    })
+    intersectionObserver.observe(canvas)
     window.addEventListener("pointermove", onPointerMove, { passive: true })
+    document.addEventListener("visibilitychange", onVisibilityChange)
     pointerPreference.addEventListener("change", onPointerPreferenceChange)
     motionPreference.addEventListener("change", onMotionPreferenceChange)
     resize()
@@ -385,7 +429,9 @@ export function RoadSceneCanvas() {
 
     return () => {
       resizeObserver.disconnect()
+      intersectionObserver.disconnect()
       window.removeEventListener("pointermove", onPointerMove)
+      document.removeEventListener("visibilitychange", onVisibilityChange)
       pointerPreference.removeEventListener("change", onPointerPreferenceChange)
       motionPreference.removeEventListener("change", onMotionPreferenceChange)
       if (frame) window.cancelAnimationFrame(frame)
