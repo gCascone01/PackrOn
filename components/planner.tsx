@@ -456,7 +456,7 @@ export function Planner() {
   const ticketSignature = [mode, ticketOrigin, ticketDestination, ticketDays].join("\u0000")
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="h-dvh overflow-hidden bg-background">
       <SiteHeader />
       <main>
         <section className="relative isolate flex h-[calc(100dvh-3.5625rem)] min-h-[calc(100dvh-3.5625rem)] items-center overflow-hidden bg-[#10272b] px-4 py-6 text-white sm:px-6 sm:py-8 lg:py-5">
