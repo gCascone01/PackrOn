@@ -27,10 +27,10 @@ export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
   const estimateKey = isEv ? "fuelEstimateEnergy" : "fuelEstimateFuel"
 
   return (
-    <section className="rounded-3xl border border-[#c1842b]/20 bg-card/85 p-5 shadow-lg shadow-black/10 backdrop-blur-sm dark:border-[#f1b866]/15 dark:bg-[#10272b]/90">
+    <section className="rounded-3xl border border-brand/20 bg-card/85 p-5 shadow-lg shadow-black/10 backdrop-blur-sm dark:border-[#f1b866]/15 dark:bg-[#10272b]/90">
       <div className="flex items-center gap-2">
-        <Receipt className="size-4 text-[#9a650f] dark:text-[#f1b866]" />
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a650f] dark:text-[#f1b866]">
+        <Receipt className="size-4 text-brand dark:text-[#f1b866]" />
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand dark:text-[#f1b866]">
           {t("costTitle")}
         </h3>
       </div>
@@ -39,7 +39,7 @@ export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
           {t("costTotal")}
         </p>
-        <p className="ml-auto font-display text-3xl leading-none font-extrabold tabular-nums text-[#9a650f] dark:text-[#f1b866] sm:text-4xl">
+        <p className="ml-auto font-display text-3xl leading-none font-extrabold tabular-nums text-brand dark:text-[#f1b866] sm:text-4xl">
           {totalLabel}
         </p>
       </div>
@@ -60,7 +60,7 @@ export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
           {t("costDetails")}
           <ChevronDown className="size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180 motion-reduce:transition-none" />
         </summary>
-        <div className="mb-3 ml-1 space-y-1.5 border-l border-[#c1842b]/35 pl-3 dark:border-[#f1b866]/25">
+        <div className="mb-3 ml-1 space-y-1.5 border-l border-brand/35 pl-3 dark:border-[#f1b866]/25">
           <p className="text-xs leading-relaxed text-muted-foreground">
             {t(estimateKey, { consumption, unit: energyUnit, price: formatEur(fuelPrice, locale) })}
           </p>
@@ -100,7 +100,7 @@ export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
 
       {itinerary.tollBreakdown && itinerary.tollBreakdown.length > 0 ? (
         <div className="mt-4 flex flex-col">
-          <span className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9a650f] dark:text-[#f1b866]">
+          <span className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand dark:text-[#f1b866]">
             {t("tollBreakdownTitle")}
           </span>
           {itinerary.tollBreakdown.map((line, i) => (
@@ -113,7 +113,7 @@ export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
                   ? t("tollBreakdownPerKm", { country: line.country, km: line.km ?? 0 })
                   : `${line.label} · ${line.country}`}
               </div>
-              <span className="shrink-0 text-xs font-semibold tabular-nums text-[#9a650f] dark:text-[#f1b866]">
+              <span className="shrink-0 text-xs font-semibold tabular-nums text-brand dark:text-[#f1b866]">
                 {formatEur(line.amountEur, locale)}
               </span>
             </div>
@@ -123,16 +123,16 @@ export function CostSummary({ itinerary }: { itinerary: Itinerary }) {
 
       {itinerary.tollNotices.length > 0 && (
         <div className="mt-4 flex flex-col gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9a650f] dark:text-[#f1b866]">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brand dark:text-[#f1b866]">
             {t("alerts")}
           </span>
           {itinerary.tollNotices.map((n) => (
             <div
               key={n.id}
-              className="flex items-start gap-2.5 rounded-r-lg border-l-2 border-amber-500/60 bg-amber-500/[0.06] px-3 py-2 dark:border-amber-300/40 dark:bg-amber-400/[0.06]"
+              className="flex items-start gap-2.5 rounded-r-lg border-l-2 border-brand/60 bg-[#f1b866]/[0.08] px-3 py-2 dark:border-[#f1b866]/45 dark:bg-[#f1b866]/[0.07]"
             >
-              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-300" />
-              <div className="flex-1 text-xs leading-relaxed text-amber-900 dark:text-amber-100">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-brand dark:text-[#f1b866]" />
+              <div className="flex-1 text-xs leading-relaxed text-foreground dark:text-[#f4d49b]">
                 <span className="font-semibold">{n.country}:</span> {n.label}
                 {n.cost > 0 ? (
                   <span className="ml-1 font-semibold">· {t("about", { value: formatEur(n.cost, locale) })}</span>
@@ -160,11 +160,11 @@ function Stat({
   return (
     <div className="flex items-center justify-between gap-3 px-1 py-3 sm:flex-col sm:items-start sm:justify-start sm:gap-1 sm:px-3">
       <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-        <span className="text-[#9a650f] dark:text-[#f1b866]">{icon}</span>
+        <span className="text-brand dark:text-[#f1b866]">{icon}</span>
         <span>{label}</span>
       </div>
       {badge ? (
-        <span className="inline-flex rounded-full border border-amber-500/30 bg-amber-500/[0.06] px-2 py-0.5 text-xs font-medium text-amber-800 dark:border-amber-300/20 dark:text-amber-100">
+        <span className="inline-flex rounded-full border border-brand/35 bg-[#f1b866]/[0.08] px-2 py-0.5 text-xs font-medium text-foreground dark:border-[#f1b866]/25 dark:text-[#f4d49b]">
           {value}
         </span>
       ) : (

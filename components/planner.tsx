@@ -456,12 +456,12 @@ export function Planner() {
   const ticketSignature = [mode, ticketOrigin, ticketDestination, ticketDays].join("\u0000")
 
   return (
-    <div className="h-dvh overflow-hidden bg-background">
+    <div className="home-page h-dvh overflow-hidden bg-background">
       <SiteHeader />
       <main>
-        <section className="relative isolate flex h-[calc(100dvh-3.5625rem)] min-h-[calc(100dvh-3.5625rem)] items-center overflow-hidden bg-[#10272b] px-4 py-6 text-white sm:px-6 sm:py-8 lg:py-5">
-          <RoadSceneCanvas />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,39,43,0.42)_0%,rgba(16,39,43,0.84)_52%,rgba(16,39,43,0.48)_100%)]" aria-hidden="true" />
+        <section className="home-page-scene relative isolate flex h-[calc(100dvh-3.5625rem)] min-h-[calc(100dvh-3.5625rem)] items-center overflow-hidden px-4 py-6 sm:px-6 sm:py-8 lg:py-5">
+          <RoadSceneCanvas themeAware />
+          <div className="home-page-overlay pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(16,39,43,0.42)_0%,rgba(16,39,43,0.84)_52%,rgba(16,39,43,0.48)_100%)]" aria-hidden="true" />
           <div className={cn("planner-slot relative z-10 mx-auto grid w-full max-w-6xl items-center", plannerClosing && "is-closing")}>
             <div
               aria-hidden={plannerOpen}
@@ -475,14 +475,14 @@ export function Planner() {
                 plannerOpen ? "is-hidden" : "is-visible",
               )}
             >
-              <p className="mb-4 rounded-full border border-white/15 bg-[#10272b]/65 px-4 py-2 text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[#b8d5ca] shadow-lg backdrop-blur-md">
+              <p className="home-hero-eyebrow mb-4 rounded-full border border-white/15 bg-[#10272b]/65 px-4 py-2 text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[#b8d5ca] shadow-lg backdrop-blur-md">
                 {t("heroEyebrow")}
               </p>
-              <h1 className="animate-hero-reveal max-w-5xl font-display text-[clamp(3.2rem,8vw,7.25rem)] font-extrabold leading-[0.94] tracking-[-0.055em] text-balance text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.3)] lg:text-[clamp(3.75rem,6.3vw,6rem)]">
+              <h1 className="home-hero-title animate-hero-reveal max-w-5xl font-display text-[clamp(3.2rem,8vw,7.25rem)] font-extrabold leading-[0.94] tracking-[-0.055em] text-balance text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.3)] lg:text-[clamp(3.75rem,6.3vw,6rem)]">
                 {t("heroTitle")}
                 <span className="mt-2 block text-[#f1b866]">{t("heroAccent")}</span>
               </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80 text-pretty sm:mt-6 sm:text-lg">
+              <p className="home-hero-description mt-5 max-w-2xl text-base leading-relaxed text-white/80 text-pretty sm:mt-6 sm:text-lg">
                 {t("heroBody")}
               </p>
               <Button
@@ -503,13 +503,13 @@ export function Planner() {
 
               <ul className="mt-8 grid w-full max-w-4xl gap-3 text-left sm:mt-10 sm:grid-cols-3 lg:mt-8">
                 {features.map((f) => (
-                  <li key={f.title} className="group flex min-w-0 items-start gap-3 rounded-2xl border border-white/10 bg-[#10272b]/45 p-4 shadow-lg backdrop-blur-sm transition-colors duration-200 hover:border-white/20 hover:bg-[#10272b]/65">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#f1b866] transition-transform duration-200 group-hover:scale-105">
+                  <li key={f.title} className="home-feature-card group flex min-w-0 items-start gap-3 rounded-2xl border border-white/10 bg-[#10272b]/45 p-4 shadow-lg backdrop-blur-sm transition-colors duration-200 hover:border-white/20 hover:bg-[#10272b]/65">
+                    <span className="home-feature-icon flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#f1b866] transition-transform duration-200 group-hover:scale-105">
                       <f.icon className="size-4" />
                     </span>
                     <div>
-                      <div className="text-sm font-semibold leading-snug text-white">{t(f.title)}</div>
-                      <div className="mt-1 text-xs leading-relaxed text-white/65">{t(f.text)}</div>
+                      <div className="home-feature-title text-sm font-semibold leading-snug text-white">{t(f.title)}</div>
+                      <div className="home-feature-description mt-1 text-xs leading-relaxed text-white/65">{t(f.text)}</div>
                     </div>
                   </li>
                 ))}

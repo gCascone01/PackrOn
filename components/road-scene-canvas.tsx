@@ -28,6 +28,28 @@ const CAR_COLORS = ["#f1b866", "#f38b72", "#9bd5c5"]
 const HEADLIGHT_RADIUS = 75
 const ROAD_HOVER_RADIUS = 150
 
+type ScenePalette = {
+  background: string
+  roadShoulder: string
+  roadSurface: string
+  roadCenter: string
+  routeAccent: string
+  routeMuted: string
+  carColors: string[]
+  carShadow: string
+}
+
+const DEFAULT_SCENE_PALETTE: ScenePalette = {
+  background: "#10272b",
+  roadShoulder: "rgba(116, 161, 161, 0.43)",
+  roadSurface: "#1a353a",
+  roadCenter: "rgba(155, 213, 197, 0.42)",
+  routeAccent: "rgba(241, 184, 102, 0.72)",
+  routeMuted: "rgba(228, 230, 207, 0.48)",
+  carColors: CAR_COLORS,
+  carShadow: "rgba(7, 18, 21, 0.48)",
+}
+
 function doubleFlashIntensity(elapsedMs: number) {
   if (!Number.isFinite(elapsedMs) || elapsedMs < 0) return 0
   const phase = elapsedMs % 650
@@ -131,11 +153,12 @@ function drawCar(
   y: number,
   angle: number,
   color: string,
+  shadowColor: string,
 ) {
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(angle)
-  ctx.fillStyle = "rgba(7, 18, 21, 0.48)"
+  ctx.fillStyle = shadowColor
   ctx.beginPath()
   ctx.ellipse(0, 3, 18, 9, 0, 0, Math.PI * 2)
   ctx.fill()
@@ -190,7 +213,7 @@ function drawHeadlights(
   ctx.restore()
 }
 
-export function RoadSceneCanvas() {
+export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean } = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -201,6 +224,7 @@ export function RoadSceneCanvas() {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)")
     const pointerPreference = window.matchMedia("(hover: hover) and (pointer: fine)")
     const pointer = { x: -1000, y: -1000 }
+    const scenePalette: ScenePalette = { ...DEFAULT_SCENE_PALETTE }
     const roadResponse = ROUTES.map(() => 0)
     const headlightProximity = ROUTES.map(() => 0)
     const flashStates = ROUTES.map(() => ({
@@ -239,7 +263,7 @@ export function RoadSceneCanvas() {
       const deltaMs = lastFrameTimestamp ? Math.min(timestamp - lastFrameTimestamp, 80) : 16.7
       lastFrameTimestamp = timestamp
       const time = reducedMotion ? 0 : timestamp / 1000
-      context.fillStyle = "#10272b"
+      context.fillStyle = scenePalette.background
       context.fillRect(0, 0, width, height)
 
       ROUTES.forEach((route, index) => {
@@ -270,24 +294,24 @@ export function RoadSceneCanvas() {
         context.lineCap = "round"
         context.lineJoin = "round"
         context.setLineDash([])
-        context.strokeStyle = "rgba(116, 161, 161, 0.43)"
+        context.strokeStyle = scenePalette.roadShoulder
         context.lineWidth = 40
         context.stroke()
         routePath(context, route, width, height)
-        context.strokeStyle = "#1a353a"
+        context.strokeStyle = scenePalette.roadSurface
         context.lineWidth = 34
         context.stroke()
         routePath(context, route, width, height)
         context.strokeStyle = index === 1
-          ? "rgba(155, 213, 197, 0.42)"
-          : "rgba(214, 196, 159, 0.32)"
+          ? scenePalette.roadCenter
+          : scenePalette.routeMuted
         context.lineWidth = 1.5
         context.stroke()
         routePath(context, route, width, height)
         context.setLineDash([8, 17])
         context.strokeStyle = index === 0
-          ? "rgba(241, 184, 102, 0.72)"
-          : "rgba(228, 230, 207, 0.48)"
+          ? scenePalette.routeAccent
+          : scenePalette.routeMuted
         context.lineWidth = 1.5
         context.stroke()
         context.setLineDash([])
@@ -333,10 +357,27 @@ export function RoadSceneCanvas() {
           x,
           y,
           car.angle + Math.max(-0.09, Math.min(0.09, mousePull * 0.0015)),
-          CAR_COLORS[index],
+          scenePalette.carColors[index],
+          scenePalette.carShadow,
         )
       })
       return performance.now() - drawStartedAt
+    }
+
+    const updateScenePalette = () => {
+      const styles = getComputedStyle(canvas)
+      const readColor = (name: string, fallback: string) =>
+        styles.getPropertyValue(name).trim() || fallback
+      scenePalette.background = readColor("--road-scene-background", DEFAULT_SCENE_PALETTE.background)
+      scenePalette.roadShoulder = readColor("--road-scene-shoulder", DEFAULT_SCENE_PALETTE.roadShoulder)
+      scenePalette.roadSurface = readColor("--road-scene-surface", DEFAULT_SCENE_PALETTE.roadSurface)
+      scenePalette.roadCenter = readColor("--road-scene-center", DEFAULT_SCENE_PALETTE.roadCenter)
+      scenePalette.routeAccent = readColor("--road-scene-accent", DEFAULT_SCENE_PALETTE.routeAccent)
+      scenePalette.routeMuted = readColor("--road-scene-muted", DEFAULT_SCENE_PALETTE.routeMuted)
+      scenePalette.carColors = CAR_COLORS.map((fallback, index) =>
+        readColor(`--road-scene-car-${index + 1}`, fallback),
+      )
+      scenePalette.carShadow = readColor("--road-scene-car-shadow", DEFAULT_SCENE_PALETTE.carShadow)
     }
 
     const animate = (timestamp: number) => {
@@ -414,6 +455,16 @@ export function RoadSceneCanvas() {
 
     const resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(canvas)
+    const themeObserver = themeAware
+      ? new MutationObserver(() => {
+          updateScenePalette()
+          if (reducedMotion && isCanvasActive()) draw(0)
+        })
+      : null
+    themeObserver?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    })
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       canvasVisible = entry.isIntersecting
       if (!canvasVisible) resetPointerInteraction()
@@ -424,11 +475,13 @@ export function RoadSceneCanvas() {
     document.addEventListener("visibilitychange", onVisibilityChange)
     pointerPreference.addEventListener("change", onPointerPreferenceChange)
     motionPreference.addEventListener("change", onMotionPreferenceChange)
+    if (themeAware) updateScenePalette()
     resize()
     startAnimation()
 
     return () => {
       resizeObserver.disconnect()
+      themeObserver?.disconnect()
       intersectionObserver.disconnect()
       window.removeEventListener("pointermove", onPointerMove)
       document.removeEventListener("visibilitychange", onVisibilityChange)

@@ -329,7 +329,7 @@ export function StopCard({
           {stop.substops?.length ? (
             <div className="mt-4 ml-1 sm:ml-2">
               <p className="text-xs font-medium text-muted-foreground">{t("subStopsTitle")}</p>
-              <div className="mt-2.5 ml-1 flex min-w-0 flex-col border-l border-[#c1842b]/35 dark:border-white/10">
+              <div className="mt-2.5 ml-1 flex min-w-0 flex-col border-l border-brand/35 dark:border-white/10">
                 {stop.substops.map((substop, index) => {
                   const Icon = substopIcon(substop.type, substop.name)
                   const ticketUrl = (isExternalHttpUrl(substop.bookingUrl) ? substop.bookingUrl : null) || (substop.getYourGuideQuery
@@ -341,7 +341,7 @@ export function StopCard({
                       className="min-w-0 border-b border-border/35 px-3 py-3 first:pt-1 last:border-b-0 last:pb-1 transition-colors hover:bg-[#f1b866]/[0.06] motion-safe:duration-200 motion-reduce:transition-none dark:hover:bg-white/[0.04]"
                     >
                       <div className="flex min-w-0 items-start gap-2.5">
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f1b866]/15 text-[#9a650f] dark:text-[#f1b866]">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f1b866]/15 text-brand dark:text-[#f1b866]">
                           <Icon className="size-4" aria-hidden />
                         </span>
                         <h5 className="min-w-0 flex-1 break-words pt-1 text-sm font-semibold leading-snug text-foreground">{substop.name}</h5>
@@ -352,7 +352,7 @@ export function StopCard({
                           onClick={(e) => e.stopPropagation()}
                           aria-label={`${t("openInMaps")}: ${substop.name}`}
                           title={t("openInMaps")}
-                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background hover:text-[#9a650f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c1842b] dark:hover:text-[#f1b866] dark:focus-visible:ring-[#f1b866] motion-reduce:transition-none"
+                          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:hover:text-[#f1b866] dark:focus-visible:ring-[#f1b866] motion-reduce:transition-none"
                         >
                           <MapPin className="size-4" />
                         </a>
@@ -382,7 +382,7 @@ export function StopCard({
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#c1842b]/45 bg-transparent px-3 text-xs font-semibold text-[#9a650f] transition-colors hover:bg-[#f1b866]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c1842b] dark:border-[#f1b866]/40 dark:text-[#f1b866] dark:hover:bg-[#f1b866]/10 dark:focus-visible:ring-[#f1b866] motion-reduce:transition-none"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-brand/45 bg-transparent px-3 text-xs font-semibold text-brand transition-colors hover:bg-[#f1b866]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:border-[#f1b866]/40 dark:text-[#f1b866] dark:hover:bg-[#f1b866]/10 dark:focus-visible:ring-[#f1b866] motion-reduce:transition-none"
                             >
                               <Ticket className="size-3.5" aria-hidden />
                               {t("getTickets")}

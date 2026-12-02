@@ -24,7 +24,7 @@ export const messages = {
     heroAccent: "Guida, non organizzare.",
     heroCta: "Pianifica il tuo viaggio",
     heroBody:
-      "PackrOn costruisce road trip e city trip completi: tappe, orari, parcheggi, mappa interattiva e stima costi. Modifichi tutto con un tocco, senza rigenerare da capo.",
+      "Tappe, orari, parcheggi, mappa e stima dei costi: tutto pronto per viaggi on the road e gite in città. Cambia una tappa con un tap e riparti.",
     featureRouteTitle: "Percorso tracciato",
     featureRouteText: "Mappa con soste numerate e polyline del tragitto.",
     featureFuelTitle: "Costi trasparenti",
@@ -41,7 +41,7 @@ export const messages = {
     whereDaysSubtitle: "Inserisci partenza e zona da esplorare. La durata ha già un valore predefinito.",
     notesStepSubtitle: "Aggiungi indicazioni facoltative oppure genera subito con i valori predefiniti.",
     customizeTitle: "Personalizza il viaggio",
-    mouseDistance: "Mentre ti prepari ad affrontare km in auto, hai fatto {meters} metri con il mouse.",
+    mouseDistance: "Il tuo mouse ha già percorso {meters} metri… tu che aspetti?",
     previewLabel: "Anteprima",
     previewOrigin: "La tua partenza",
     previewDestination: "La tua meta",
@@ -200,7 +200,7 @@ export const messages = {
       "L’AI propone giorni, soste, parcheggi, coordinate sulla mappa e, per i road trip, una stima di carburante e pedaggi.",
     howStep4Title: "Modifica e condividi",
     howStep4Body:
-      "Riordina o sostituisci le tappe, apri il navigatore e copia il link: chi lo apre vede lo stesso itinerario completo, non una pagina vuota.",
+      "Riordina o cambia le tappe quando vuoi, poi apri l'itinerario sul navigatore. Viaggi in compagnia? Condividi il link o scarica il PDF.",
     howCta: "Inizia a pianificare",
     examplesEyebrow: "Ispirazione",
     examplesTitle: "Esempi di itinerario",
@@ -431,7 +431,7 @@ export const messages = {
     heroAccent: "Drive, don’t organise.",
     heroCta: "Plan your trip",
     heroBody:
-      "PackrOn builds complete road trips and city trips: stops, timings, parking, an interactive map and cost estimates. Tweak anything with a tap, without starting over.",
+      "Stops, timings, parking, map, and cost guesses—all lined up for road trips and city hops. Swap a stop with a tap and keep rolling.",
     featureRouteTitle: "Mapped route",
     featureRouteText: "A map with numbered stops and the full path polyline.",
     featureFuelTitle: "Clear costs",
@@ -448,7 +448,7 @@ export const messages = {
     whereDaysSubtitle: "Add your starting point and area to explore. Days already has a sensible default.",
     notesStepSubtitle: "Add an optional preference, or generate now with the defaults.",
     customizeTitle: "Personalize your trip",
-    mouseDistance: "While getting ready to cover miles by car, you have moved your mouse {meters} metres.",
+    mouseDistance: "Your mouse has already travelled {meters} metres… what are you waiting for?",
     previewLabel: "Preview",
     previewOrigin: "Your starting point",
     previewDestination: "Your destination",
@@ -607,7 +607,7 @@ export const messages = {
       "The AI proposes days, stops, parking, map coordinates and, for road trips, a fuel and toll estimate.",
     howStep4Title: "Edit and share",
     howStep4Body:
-      "Reorder or replace stops, open your navigator and copy the link: whoever opens it sees the full itinerary, not an empty page.",
+      "Reorder or replace stops anytime, then send the route straight to your navigator. Traveling together? Share a link or save it as a PDF.",
     howCta: "Start planning",
     examplesEyebrow: "Inspiration",
     examplesTitle: "Example itineraries",

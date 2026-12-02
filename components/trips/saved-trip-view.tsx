@@ -210,7 +210,7 @@ export function SavedTripView({ tripId, publicView = false }: { tripId: string; 
       {/* Signup banner for every logged-out public viewer: orphans get claimed
         after signup, foreign-owned trips get the save-copy flow instead. */}
       {publicView && !user && !bannerDismissed ? (
-        <div className="fixed bottom-4 left-4 z-[1100] flex w-72 max-w-[calc(100vw_-_2rem)] items-center gap-2.5 rounded-2xl border border-white/15 bg-[#10272b]/95 p-2.5 shadow-xl shadow-black/20 backdrop-blur-xl max-[359px]:top-20 max-[359px]:bottom-auto sm:bottom-6 sm:left-6 lg:bottom-6 lg:left-6 lg:right-auto lg:w-72">
+        <div className="guest-trip-banner fixed bottom-4 left-4 z-[1100] flex w-72 max-w-[calc(100vw_-_2rem)] items-center gap-2.5 rounded-2xl border border-white/15 bg-[#10272b]/95 p-2.5 shadow-xl shadow-black/20 backdrop-blur-xl max-[359px]:top-20 max-[359px]:bottom-auto sm:bottom-6 sm:left-6 lg:bottom-6 lg:left-6 lg:right-auto lg:w-72">
           <p className="min-w-0 flex-1 text-xs leading-snug font-medium text-white/85">{t("guestTripBanner")}</p>
           <Button
             size="sm"

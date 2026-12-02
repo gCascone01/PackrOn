@@ -168,6 +168,15 @@
 }
 
 .itinerary-theme {
+  --primary: #f1b866;
+  --primary-foreground: #10272b;
+  --accent: #f1b866;
+  --accent-foreground: #10272b;
+  --ring: #9a650f;
+  --brand: #9a650f;
+  --brand-foreground: #fffaf0;
+  --brand-muted: rgb(193 132 43 / 12%);
+  --itinerary-route-color: #9a650f;
   background-color: var(--background);
   background-image:
     radial-gradient(ellipse at 82% 4%, rgb(77 157 164 / 10%), transparent 34rem),
@@ -184,7 +193,7 @@
   --card-foreground: #edf5f2;
   --popover: #17383d;
   --popover-foreground: #edf5f2;
-  --primary: #66c4dd;
+  --primary: #f1b866;
   --primary-foreground: #10272b;
   --secondary: rgb(255 255 255 / 8%);
   --secondary-foreground: #edf5f2;
@@ -196,13 +205,90 @@
   --border: rgb(255 255 255 / 12%);
   --input: rgb(255 255 255 / 16%);
   --ring: #f1b866;
-  --brand: #66c4dd;
+  --brand: #f1b866;
   --brand-foreground: #10272b;
-  --brand-muted: rgb(102 196 221 / 14%);
+  --brand-muted: rgb(241 184 102 / 14%);
+  --itinerary-route-color: #f1b866;
   background-color: #10272b;
   background-image:
     radial-gradient(ellipse at 82% 4%, rgb(77 157 164 / 12%), transparent 34rem),
     linear-gradient(180deg, #10272b 0%, #0c2024 100%);
+}
+
+.light .marketing-scene,
+.light .auth-page,
+.light .auth-dialog-root,
+.light .itinerary-theme {
+  color-scheme: light;
+  --background: #eaf3ef;
+  --foreground: #173a3e;
+  --card: #f7fbf8;
+  --card-foreground: #173a3e;
+  --popover: #f7fbf8;
+  --popover-foreground: #173a3e;
+  --primary: #f1b866;
+  --primary-foreground: #10272b;
+  --secondary: #dce9e4;
+  --secondary-foreground: #173a3e;
+  --muted: #e2ece7;
+  --muted-foreground: #536b66;
+  --accent: #f1b866;
+  --accent-foreground: #10272b;
+  --border: rgb(23 58 62 / 14%);
+  --input: rgb(23 58 62 / 18%);
+  --ring: #173a3e;
+  --brand: #f1b866;
+  --brand-foreground: #10272b;
+  --brand-muted: rgb(241 184 102 / 18%);
+  --road-scene-background: #eaf3ef;
+  --road-scene-shoulder: rgb(61 105 96 / 20%);
+  --road-scene-surface: rgb(249 252 249 / 82%);
+  --road-scene-center: rgb(93 139 125 / 42%);
+  --road-scene-accent: rgb(241 184 102 / 88%);
+  --road-scene-muted: rgb(93 139 125 / 35%);
+  --road-scene-car-1: #f1b866;
+  --road-scene-car-2: #c97868;
+  --road-scene-car-3: #548b7d;
+  --road-scene-car-shadow: rgba(23, 58, 62, 0.18);
+}
+
+.light .marketing-scene,
+.light .auth-page,
+.light .auth-dialog-root {
+  background-color: #eaf3ef;
+  color: #173a3e;
+}
+
+.light .itinerary-theme {
+  --itinerary-route-color: #f1b866;
+  background-color: #eaf3ef;
+}
+
+.light .itinerary-theme .guest-trip-banner {
+  border-color: rgb(23 58 62 / 14%);
+  background-color: rgb(247 251 248 / 96%);
+  box-shadow: 0 16px 38px rgb(23 58 62 / 14%), inset 0 1px rgb(255 255 255 / 80%);
+}
+
+.light .itinerary-theme .guest-trip-banner > p {
+  color: #173a3e;
+}
+
+.light .itinerary-theme .guest-trip-banner > button[aria-label] {
+  color: #536b66;
+}
+
+.light .itinerary-theme .guest-trip-banner > button[aria-label]:hover {
+  background-color: rgb(23 58 62 / 7%);
+  color: #10272b;
+}
+
+.itinerary-theme .leaflet-container a {
+  color: var(--brand);
+}
+
+.itinerary-theme .leaflet-container a:hover {
+  color: var(--accent-foreground);
 }
 
 @layer base {
@@ -315,6 +401,374 @@
 
 .home-header-actions button.border-input:hover {
   background-color: rgb(255 255 255 / 14%);
+}
+
+.home-page-scene {
+  background-color: #10272b;
+  color: #f3f5ef;
+}
+
+.light .home-page {
+  color-scheme: light;
+  --background: #eaf3ef;
+  --foreground: #173a3e;
+  --card: #f7fbf8;
+  --card-foreground: #173a3e;
+  --popover: #f7fbf8;
+  --popover-foreground: #173a3e;
+  --primary: #f1b866;
+  --primary-foreground: #10272b;
+  --secondary: #dce9e4;
+  --secondary-foreground: #173a3e;
+  --muted: #e2ece7;
+  --muted-foreground: #536b66;
+  --accent: #f1b866;
+  --accent-foreground: #10272b;
+  --border: rgb(23 58 62 / 14%);
+  --input: rgb(23 58 62 / 18%);
+  --ring: #173a3e;
+  --brand: #f1b866;
+  --brand-foreground: #10272b;
+  --brand-muted: rgb(241 184 102 / 18%);
+}
+
+.light .home-page .home-site-header {
+  border-color: rgb(16 39 43 / 12%);
+  background-color: rgb(234 243 239 / 88%);
+  box-shadow: 0 1px 0 rgb(16 39 43 / 5%);
+}
+
+.light .home-page .home-site-header a[aria-label="PackrOn home"] > span {
+  color: #10272b;
+}
+
+.light .home-page .home-site-header a[aria-label="PackrOn home"] > span > span {
+  color: var(--brand);
+}
+
+.light .home-page .home-site-header nav a {
+  color: rgb(16 39 43 / 72%);
+}
+
+.light .home-page .home-site-header nav a:hover {
+  color: #10272b;
+}
+
+.light .home-page .home-header-actions [role="group"] {
+  border-color: rgb(16 39 43 / 14%);
+  background-color: rgb(16 39 43 / 5%);
+}
+
+.light .home-page .home-header-actions [role="group"] button[aria-pressed="false"] {
+  color: rgb(16 39 43 / 72%);
+}
+
+.light .home-page .home-header-actions [role="group"] button[aria-pressed="true"] {
+  background-color: #10272b;
+  color: var(--brand);
+}
+
+.light .home-page .text-brand {
+  color: #173a3e;
+}
+
+.light .home-page .home-header-actions > a {
+  color: rgb(16 39 43 / 72%);
+}
+
+.light .home-page .home-header-actions > a:hover {
+  color: #10272b;
+  background-color: rgb(16 39 43 / 7%);
+}
+
+.light .home-page .home-header-actions > [aria-hidden="true"] {
+  background-color: rgb(16 39 43 / 12%);
+}
+
+.light .home-page .home-header-actions button.border-input {
+  border-color: rgb(16 39 43 / 16%);
+  background-color: rgb(247 251 248 / 80%);
+  color: #10272b;
+}
+
+.light .home-page .home-header-actions button.border-input:hover {
+  background-color: #f7fbf8;
+}
+
+.light .home-page .home-page-scene {
+  background-color: #eaf3ef;
+  color: #173a3e;
+  --road-scene-background: #eaf3ef;
+  --road-scene-shoulder: rgb(61 105 96 / 20%);
+  --road-scene-surface: rgb(249 252 249 / 82%);
+  --road-scene-center: rgb(93 139 125 / 42%);
+  --road-scene-accent: rgb(241 184 102 / 88%);
+  --road-scene-muted: rgb(93 139 125 / 35%);
+  --road-scene-car-1: #f1b866;
+  --road-scene-car-2: #c97868;
+  --road-scene-car-3: #548b7d;
+  --road-scene-car-shadow: rgba(23, 58, 62, 0.18);
+}
+
+.light .home-page .home-page-overlay {
+  background:
+    radial-gradient(ellipse at 50% 43%, rgb(234 243 239 / 46%) 0%, rgb(234 243 239 / 72%) 58%, rgb(234 243 239 / 55%) 100%),
+    linear-gradient(115deg, rgb(247 251 248 / 22%), transparent 58%);
+}
+
+.light .home-page .home-hero-eyebrow {
+  border-color: rgb(23 58 62 / 14%);
+  background-color: rgb(247 251 248 / 74%);
+  color: #47635d;
+  box-shadow: 0 8px 24px rgb(23 58 62 / 8%);
+}
+
+.light .home-page .home-hero-title {
+  color: #173a3e;
+  filter: none;
+  text-shadow: 0 2px 16px rgb(247 251 248 / 35%);
+}
+
+.light .home-page .home-hero-title > span {
+  color: var(--brand);
+}
+
+.light .home-page .home-hero-description {
+  color: #435d57;
+}
+
+.light .home-page .home-feature-card {
+  border-color: rgb(23 58 62 / 13%);
+  background-color: rgb(247 251 248 / 78%);
+  box-shadow: 0 12px 32px rgb(23 58 62 / 8%);
+}
+
+.light .home-page .home-feature-card:hover {
+  border-color: rgb(241 184 102 / 55%);
+  background-color: rgb(247 251 248 / 94%);
+}
+
+.light .home-page .home-feature-icon {
+  background-color: rgb(23 58 62 / 7%);
+  color: var(--brand);
+}
+
+.light .home-page .home-feature-title {
+  color: #173a3e;
+}
+
+.light .home-page .home-feature-description {
+  color: #536b66;
+}
+
+.light .marketing-scene .home-site-header,
+.light .auth-page .home-site-header,
+.light .itinerary-theme .home-site-header {
+  border-color: rgb(16 39 43 / 12%);
+  background-color: rgb(234 243 239 / 88%);
+  box-shadow: 0 1px 0 rgb(16 39 43 / 5%);
+}
+
+.light .marketing-scene .home-site-header a[aria-label="PackrOn home"] > span,
+.light .auth-page .home-site-header a[aria-label="PackrOn home"] > span,
+.light .itinerary-theme .home-site-header a[aria-label="PackrOn home"] > span {
+  color: #10272b;
+}
+
+.light .marketing-scene .home-site-header a[aria-label="PackrOn home"] > span > span,
+.light .auth-page .home-site-header a[aria-label="PackrOn home"] > span > span,
+.light .itinerary-theme .home-site-header a[aria-label="PackrOn home"] > span > span {
+  color: #f1b866;
+}
+
+.light .marketing-scene .home-site-header nav a,
+.light .auth-page .home-site-header nav a,
+.light .itinerary-theme .home-site-header nav a {
+  color: rgb(16 39 43 / 72%);
+}
+
+.light .marketing-scene .home-site-header nav a:hover,
+.light .auth-page .home-site-header nav a:hover,
+.light .itinerary-theme .home-site-header nav a:hover {
+  color: #10272b;
+}
+
+.light .marketing-scene .home-header-actions [role="group"],
+.light .auth-page .home-header-actions [role="group"],
+.light .itinerary-theme .home-header-actions [role="group"] {
+  border-color: rgb(16 39 43 / 14%);
+  background-color: rgb(16 39 43 / 5%);
+}
+
+.light .marketing-scene .home-header-actions [role="group"] button[aria-pressed="false"],
+.light .auth-page .home-header-actions [role="group"] button[aria-pressed="false"],
+.light .itinerary-theme .home-header-actions [role="group"] button[aria-pressed="false"] {
+  color: rgb(16 39 43 / 72%);
+}
+
+.light .marketing-scene .home-header-actions [role="group"] button[aria-pressed="true"],
+.light .auth-page .home-header-actions [role="group"] button[aria-pressed="true"],
+.light .itinerary-theme .home-header-actions [role="group"] button[aria-pressed="true"] {
+  background-color: #10272b;
+  color: #f1b866;
+}
+
+.light .marketing-scene .home-header-actions > a,
+.light .auth-page .home-header-actions > a,
+.light .itinerary-theme .home-header-actions > a {
+  color: rgb(16 39 43 / 72%);
+}
+
+.light .marketing-scene .home-header-actions > a:hover,
+.light .auth-page .home-header-actions > a:hover,
+.light .itinerary-theme .home-header-actions > a:hover {
+  color: #10272b;
+  background-color: rgb(16 39 43 / 7%);
+}
+
+.light .marketing-scene .home-header-actions > [aria-hidden="true"],
+.light .auth-page .home-header-actions > [aria-hidden="true"],
+.light .itinerary-theme .home-header-actions > [aria-hidden="true"] {
+  background-color: rgb(16 39 43 / 12%);
+}
+
+.light .marketing-scene .home-header-actions button.border-input,
+.light .auth-page .home-header-actions button.border-input,
+.light .itinerary-theme .home-header-actions button.border-input {
+  border-color: rgb(16 39 43 / 16%);
+  background-color: rgb(247 251 248 / 80%);
+  color: #10272b;
+}
+
+.light .marketing-scene .home-header-actions button.border-input:hover,
+.light .auth-page .home-header-actions button.border-input:hover,
+.light .itinerary-theme .home-header-actions button.border-input:hover {
+  background-color: #f7fbf8;
+}
+
+.light .marketing-content > h1 {
+  color: #173a3e;
+  filter: none;
+  text-shadow: none;
+}
+
+.light .marketing-content > p:first-child {
+  color: #f1b866;
+}
+
+.light .marketing-content > p:nth-of-type(2) {
+  color: #435d57;
+}
+
+.light .marketing-scene .auth-scene-vignette {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgb(234 243 239 / 18%), rgb(234 243 239 / 58%) 78%),
+    linear-gradient(115deg, rgb(234 243 239 / 24%), transparent 48%, rgb(234 243 239 / 28%));
+}
+
+.light .marketing-content-body li,
+.light .marketing-content-body article {
+  border-color: rgb(23 58 62 / 13%);
+  background-color: rgb(247 251 248 / 86%);
+  box-shadow: 0 12px 32px rgb(23 58 62 / 8%);
+}
+
+.light .marketing-content-body h2 {
+  color: #173a3e;
+}
+
+.light .marketing-content-body li p,
+.light .marketing-content-body article > p:last-of-type {
+  color: #536b66;
+}
+
+.light .marketing-content-body article > p:first-of-type {
+  color: #f1b866;
+}
+
+.light .marketing-content-body article > span:first-child {
+  background-color: rgb(23 58 62 / 7%);
+  color: #f1b866;
+}
+
+.light .marketing-content-body a,
+.light .marketing-content-body button {
+  color: #10272b;
+}
+
+.light .auth-page .auth-scene {
+  background-color: #eaf3ef;
+  color: #173a3e;
+}
+
+.light .auth-scene-vignette {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgb(234 243 239 / 18%), rgb(234 243 239 / 58%) 78%),
+    linear-gradient(115deg, rgb(234 243 239 / 24%), transparent 48%, rgb(234 243 239 / 28%));
+}
+
+.light .auth-surface {
+  color-scheme: light;
+  --background: #eaf3ef;
+  --foreground: #173a3e;
+  --card: #f7fbf8;
+  --card-foreground: #173a3e;
+  --popover: #f7fbf8;
+  --popover-foreground: #173a3e;
+  --primary: #f1b866;
+  --primary-foreground: #10272b;
+  --secondary: #dce9e4;
+  --secondary-foreground: #173a3e;
+  --muted: #e2ece7;
+  --muted-foreground: #536b66;
+  --accent: #f1b866;
+  --accent-foreground: #10272b;
+  --border: rgb(23 58 62 / 14%);
+  --input: rgb(23 58 62 / 18%);
+  --ring: #173a3e;
+  --brand: #f1b866;
+  --brand-foreground: #10272b;
+  --brand-muted: rgb(241 184 102 / 18%);
+  border-color: rgb(23 58 62 / 14%);
+  background: linear-gradient(145deg, rgb(247 251 248 / 96%), rgb(234 243 239 / 96%));
+  box-shadow: 0 28px 90px rgb(23 58 62 / 14%), inset 0 1px 0 rgb(255 255 255 / 85%);
+}
+
+.light .auth-page .auth-surface > a {
+  color: #536b66;
+}
+
+.light .auth-page .auth-surface > a:hover {
+  color: #10272b;
+}
+
+.light .auth-surface [role="tab"][aria-selected="false"] {
+  color: #536b66;
+}
+
+.light .auth-surface input {
+  background: rgb(255 255 255 / 76%);
+  border-color: rgb(23 58 62 / 18%);
+  color: #173a3e;
+}
+
+.light .auth-surface input::placeholder {
+  color: #536b66;
+}
+
+.light .auth-surface input:focus-visible {
+  border-color: #f1b866;
+  box-shadow: 0 0 0 3px rgb(241 184 102 / 24%);
+}
+
+.light .auth-dialog-root .auth-dialog-backdrop {
+  background-color: rgb(16 39 43 / 12%);
+}
+
+.light .auth-dialog-root .auth-scene-vignette {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgb(234 243 239 / 18%), rgb(234 243 239 / 58%) 78%),
+    linear-gradient(115deg, rgb(234 243 239 / 24%), transparent 48%, rgb(234 243 239 / 28%));
 }
 
 .auth-scene {
@@ -588,29 +1042,37 @@
   transition-duration: 320ms;
 }
 
-.planner-inplace-panel {
-  color-scheme: dark;
-  --background: oklch(0.27 0.007 260);
-  --foreground: oklch(0.92 0.005 260);
-  --card: oklch(0.31 0.008 260);
-  --card-foreground: oklch(0.92 0.005 260);
-  --popover: oklch(0.31 0.008 260);
-  --popover-foreground: oklch(0.92 0.005 260);
-  --primary: oklch(0.72 0.12 224);
-  --primary-foreground: oklch(0.2 0.04 230);
-  --secondary: oklch(0.33 0.009 260);
-  --secondary-foreground: oklch(0.92 0.005 260);
-  --muted: oklch(0.33 0.009 260);
-  --muted-foreground: oklch(0.75 0.01 260);
-  --accent: oklch(0.74 0.12 38);
-  --accent-foreground: oklch(0.22 0.06 34);
-  --destructive: oklch(0.71 0.17 22);
-  --border: oklch(0.92 0.005 260 / 16%);
-  --input: oklch(0.92 0.005 260 / 20%);
-  --ring: oklch(0.72 0.12 224);
-  --brand: oklch(0.72 0.12 224);
-  --brand-foreground: oklch(0.2 0.04 230);
-  --brand-muted: oklch(0.33 0.01 260);
+.light .home-page .planner-inplace-panel .hover\:bg-white\/10:hover {
+  background-color: rgb(23 58 62 / 7%);
+}
+
+.light .home-page .planner-inplace-panel button[aria-pressed="true"] {
+  color: var(--foreground);
+}
+
+.light .home-page .travel-ticket-card {
+  --ticket-accent: #10272b;
+  border-color: rgb(23 58 62 / 14%);
+  background-color: #f7fbf8;
+  box-shadow: 0 16px 38px rgb(23 58 62 / 14%), inset 0 1px rgb(255 255 255 / 80%);
+}
+
+.light .home-page .travel-ticket-card[data-mode="city"] {
+  --ticket-accent: #10272b;
+}
+
+.light .home-page .travel-ticket-mode {
+  display: table;
+  max-width: 100%;
+  padding: 0.12rem 0.3rem;
+  border-radius: 0.25rem;
+  background-color: #10272b;
+  color: var(--brand);
+}
+
+.light .home-page .travel-ticket-perforation::before,
+.light .home-page .travel-ticket-perforation::after {
+  background-color: #eaf3ef;
 }
 
 .planner-inplace-panel.is-visible,

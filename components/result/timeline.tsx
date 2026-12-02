@@ -61,8 +61,8 @@ export function Timeline({
     <div className="flex flex-col gap-6">
       {days.map((day) => (
         <section key={day.id} className="flex flex-col gap-3 border-t border-border/60 pt-5 first:border-t-0 first:pt-0">
-          <div className="min-w-0 border-l-[3px] border-[#c1842b] py-0.5 pl-3 dark:border-[#f1b866]">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a650f] dark:text-[#f1b866]">
+          <div className="min-w-0 border-l-[3px] border-brand py-0.5 pl-3 dark:border-[#f1b866]">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand dark:text-[#f1b866]">
               {t("dayLabel", { n: day.dayNumber })}
             </div>
             <h3 className="font-display text-lg font-bold leading-tight text-foreground">{day.title}</h3>
@@ -94,7 +94,7 @@ export function Timeline({
             </div>
           ) : null}
 
-          <ul className="ml-2 flex flex-col gap-3 border-l border-[#c1842b]/40 pl-4 dark:border-[#f1b866]/30 sm:ml-3 sm:pl-5">
+          <ul className="ml-2 flex flex-col gap-3 border-l border-brand/40 pl-4 dark:border-[#f1b866]/30 sm:ml-3 sm:pl-5">
             {/* Drive legs are hidden: Gemini emits them inconsistently (only
                 some legs get one), so the inline metrics above are the single
                 driving summary. Data is kept — only display filters. */}

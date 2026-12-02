@@ -50,10 +50,10 @@ export function TripHero({
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[60vw] max-h-[600px] w-[60vw] max-w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/20 blur-[120px]" />
       <div className="relative z-10 grid h-auto min-h-fit w-full max-w-6xl grid-cols-1 items-stretch gap-4 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-xl shadow-[#10272b]/10 dark:border-white/10 dark:bg-[#10272b] dark:shadow-black/20 md:aspect-[1200/630] md:max-h-[630px] md:min-h-0 md:grid-cols-12 md:gap-0 md:rounded-3xl md:p-0">
         <div className="relative isolate flex min-w-0 flex-col justify-between gap-y-3 overflow-hidden bg-card p-4 dark:bg-[#10272b] md:col-span-7 md:min-h-0 md:p-6 lg:p-8">
-          <div className="pointer-events-none absolute inset-0 opacity-20 dark:opacity-70">
-            <RoadSceneCanvas />
+          <div className="pointer-events-none absolute inset-0 opacity-40 dark:opacity-70">
+            <RoadSceneCanvas themeAware />
           </div>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-white/30 to-white/45 dark:from-[#10272b]/20 dark:via-[#10272b]/50 dark:to-[#10272b]/75" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/5 via-white/20 to-white/30 dark:from-[#10272b]/20 dark:via-[#10272b]/50 dark:to-[#10272b]/75" />
           <div className="relative z-10 flex min-w-0 flex-col gap-y-3 md:gap-y-2">
             <div className="flex w-full items-center justify-between gap-2">
               <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-brand/30 bg-brand-muted px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-foreground dark:border-[#f1b866]/35 dark:bg-[#f1b866]/10 dark:text-white/85">
