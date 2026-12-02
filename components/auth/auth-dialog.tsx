@@ -67,7 +67,7 @@ export function AuthDialog({
       aria-label={t("authTitle")}
       data-auth-closing={open ? undefined : "true"}
     >
-      <RoadSceneCanvas />
+      <RoadSceneCanvas themeAware />
       <div className="auth-scene-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
       <button
         type="button"

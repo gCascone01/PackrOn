@@ -30,7 +30,7 @@ export function MarketingShell({
       <SiteHeader scenic />
       <main className="relative isolate min-h-[calc(100dvh-3.5625rem)] overflow-hidden">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-          <RoadSceneCanvas />
+          <RoadSceneCanvas themeAware />
           <div className="auth-scene-vignette absolute inset-0" />
         </div>
         <div className={`marketing-content relative z-10 mx-auto px-4 py-10 sm:px-6 lg:py-16 ${wide ? "max-w-6xl" : "max-w-3xl"}`}>

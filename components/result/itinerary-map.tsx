@@ -221,7 +221,7 @@ export function ItineraryMap({
     }
 
     const polylineStyles = {
-      color: heroMap ? "#0891b2" : "oklch(0.55 0.216 264)",
+      color: "var(--itinerary-route-color, #9a650f)",
       weight: heroMap || mode === "road" ? 4 : 3,
       opacity: heroMap ? 0.95 : mode === "road" ? 0.9 : 0.75,
       dashArray: heroMap || mode === "road" ? undefined : "1 8",
@@ -245,8 +245,8 @@ export function ItineraryMap({
     const homeIcon = L.divIcon({
       className: heroMap ? "" : "packron-marker",
       html: heroMap
-        ? '<div class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-cyan-600 bg-white shadow-md"><span class="h-2.5 w-2.5 rounded-full bg-cyan-600"></span></div>'
-        : '<div class="packron-marker-pin" style="background:oklch(0.55 0.216 264);transform:rotate(-45deg);"><span class="text-xs font-bold">🏠</span></div>',
+        ? '<div class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#f1b866] shadow-md"><span class="h-2.5 w-2.5 rounded-full bg-[#10272b]"></span></div>'
+        : '<div class="packron-marker-pin" style="background:var(--itinerary-route-color,#9a650f);transform:rotate(-45deg);"><span class="text-xs font-bold">🏠</span></div>',
       iconSize: heroMap ? [28, 28] : [30, 30],
       iconAnchor: heroMap ? [14, 14] : [15, 30],
     })
@@ -282,14 +282,14 @@ export function ItineraryMap({
       const icon = heroMap && !isDestination && !isStart
         ? L.divIcon({
             className: "",
-            html: '<div class="h-2.5 w-2.5 rounded-full bg-cyan-600 ring-2 ring-white"></div>',
+            html: '<div class="h-2.5 w-2.5 rounded-full bg-[#f1b866] ring-2 ring-white"></div>',
             iconSize: [10, 10],
             iconAnchor: [5, 5],
           })
         : heroMap && isDestination
           ? L.divIcon({
               className: "",
-              html: '<div class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-cyan-600 shadow-md"><span class="h-2.5 w-2.5 rounded-full border-2 border-white"></span></div>',
+              html: '<div class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-[#f1b866] shadow-md"><span class="h-2.5 w-2.5 rounded-full border-2 border-[#10272b]"></span></div>',
               iconSize: [28, 28],
               iconAnchor: [14, 14],
             })

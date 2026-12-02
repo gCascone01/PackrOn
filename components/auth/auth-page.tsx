@@ -14,11 +14,11 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
   const { configured } = useAuth()
 
   return (
-    <div className="min-h-dvh bg-[#10272b]">
+    <div className="auth-page min-h-dvh bg-[#10272b]">
       <SiteHeader scenic />
       <main className="auth-scene relative isolate flex min-h-[calc(100dvh-3.5625rem)] items-center justify-center px-4 py-4 sm:px-6">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <RoadSceneCanvas />
+          <RoadSceneCanvas themeAware />
           <div className="auth-scene-vignette absolute inset-0" aria-hidden="true" />
         </div>
         <div
