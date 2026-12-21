@@ -58,7 +58,7 @@ export function MouseDistanceCounter({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-2xl border border-brand/15 bg-card/65 p-3 shadow-sm backdrop-blur-sm",
+        "flex items-center gap-3 rounded-2xl border border-brand/15 bg-card/65 p-3 shadow-sm backdrop-blur-sm",
         className,
       )}
     >
