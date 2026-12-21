@@ -24,8 +24,6 @@ const ROUTES: Segment[][] = [
   ],
 ]
 
-const CAR_COLORS = ["#f1b866", "#f38b72", "#9bd5c5"]
-const HEADLIGHT_RADIUS = 75
 const ROAD_HOVER_RADIUS = 150
 
 type ScenePalette = {
@@ -35,8 +33,6 @@ type ScenePalette = {
   roadCenter: string
   routeAccent: string
   routeMuted: string
-  carColors: string[]
-  carShadow: string
 }
 
 const DEFAULT_SCENE_PALETTE: ScenePalette = {
@@ -46,18 +42,6 @@ const DEFAULT_SCENE_PALETTE: ScenePalette = {
   roadCenter: "rgba(155, 213, 197, 0.42)",
   routeAccent: "rgba(241, 184, 102, 0.72)",
   routeMuted: "rgba(228, 230, 207, 0.48)",
-  carColors: CAR_COLORS,
-  carShadow: "rgba(7, 18, 21, 0.48)",
-}
-
-function doubleFlashIntensity(elapsedMs: number) {
-  if (!Number.isFinite(elapsedMs) || elapsedMs < 0) return 0
-  const phase = elapsedMs % 650
-  const pulse = (start: number) => {
-    const progress = (phase - start) / 110
-    return progress >= 0 && progress <= 1 ? Math.sin(progress * Math.PI) : 0
-  }
-  return Math.max(pulse(0), pulse(180))
 }
 
 function routePath(
@@ -147,72 +131,6 @@ function drawRoadProximity(
   ctx.restore()
 }
 
-function drawCar(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  angle: number,
-  color: string,
-  shadowColor: string,
-) {
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.rotate(angle)
-  ctx.fillStyle = shadowColor
-  ctx.beginPath()
-  ctx.ellipse(0, 3, 18, 9, 0, 0, Math.PI * 2)
-  ctx.fill()
-
-  ctx.fillStyle = "#0b171a"
-  ctx.fillRect(-10, -8, 5, 3)
-  ctx.fillRect(5, -8, 5, 3)
-  ctx.fillRect(-10, 5, 5, 3)
-  ctx.fillRect(5, 5, 5, 3)
-
-  ctx.fillStyle = color
-  ctx.beginPath()
-  ctx.roundRect(-13, -6.5, 26, 13, 5)
-  ctx.fill()
-  ctx.fillStyle = "rgba(17, 39, 43, 0.9)"
-  ctx.beginPath()
-  ctx.roundRect(-5, -4.5, 10, 9, 3)
-  ctx.fill()
-  ctx.fillStyle = "rgba(255, 246, 220, 0.9)"
-  ctx.fillRect(10, -3.8, 2, 2)
-  ctx.fillRect(10, 1.8, 2, 2)
-  ctx.restore()
-}
-
-function drawHeadlights(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  angle: number,
-  intensity: number,
-) {
-  if (intensity <= 0) return
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.rotate(angle)
-  ctx.globalCompositeOperation = "screen"
-
-  for (const side of [-1, 1]) {
-    const beam = ctx.createLinearGradient(10, side * 2, 104, side * 12)
-    beam.addColorStop(0, `rgba(255, 239, 191, ${0.72 * intensity})`)
-    beam.addColorStop(0.38, `rgba(255, 223, 155, ${0.38 * intensity})`)
-    beam.addColorStop(1, "rgba(255, 219, 143, 0)")
-    ctx.fillStyle = beam
-    ctx.beginPath()
-    ctx.moveTo(11, side * 2)
-    ctx.quadraticCurveTo(58, side * 8, 104, side * 22)
-    ctx.lineTo(104, side * 7)
-    ctx.closePath()
-    ctx.fill()
-  }
-
-  ctx.restore()
-}
-
 export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean } = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -223,14 +141,10 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
 
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)")
     const pointerPreference = window.matchMedia("(hover: hover) and (pointer: fine)")
+    const desktopPreference = window.matchMedia("(min-width: 768px)")
     const pointer = { x: -1000, y: -1000 }
     const scenePalette: ScenePalette = { ...DEFAULT_SCENE_PALETTE }
     const roadResponse = ROUTES.map(() => 0)
-    const headlightProximity = ROUTES.map(() => 0)
-    const flashStates = ROUTES.map(() => ({
-      wasNear: false,
-      startedAt: Number.NEGATIVE_INFINITY,
-    }))
     let routePoints: Point[][] = []
     let width = 0
     let height = 0
@@ -239,22 +153,18 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
     let lastDrawTimestamp = 0
     let reducedMotion = motionPreference.matches
     let pointerInteractionEnabled = pointerPreference.matches
+    let desktopViewport = desktopPreference.matches
     let canvasVisible = true
     let pageVisible = document.visibilityState === "visible"
     let quality: RoadSceneQuality = 0
     const drawSamples: number[] = []
 
-    const isCanvasActive = () => canvasVisible && pageVisible
+    const isCanvasActive = () => desktopViewport && canvasVisible && pageVisible
 
     const resetPointerInteraction = () => {
       pointer.x = -1000
       pointer.y = -1000
       roadResponse.fill(0)
-      headlightProximity.fill(0)
-      flashStates.forEach((state) => {
-        state.wasNear = false
-        state.startedAt = Number.NEGATIVE_INFINITY
-      })
     }
 
     const draw = (timestamp: number) => {
@@ -262,7 +172,6 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
       const drawStartedAt = performance.now()
       const deltaMs = lastFrameTimestamp ? Math.min(timestamp - lastFrameTimestamp, 80) : 16.7
       lastFrameTimestamp = timestamp
-      const time = reducedMotion ? 0 : timestamp / 1000
       context.fillStyle = scenePalette.background
       context.fillRect(0, 0, width, height)
 
@@ -316,51 +225,6 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
         context.stroke()
         context.setLineDash([])
       })
-
-      ROUTES.forEach((route, index) => {
-        const progress = ((time * 0.035 + index * 0.31) % 1 + 1) % 1
-        const car = sampleRoute(route, progress, width, height)
-        const magnitude = Math.hypot(car.dx, car.dy) || 1
-        const normalX = -car.dy / magnitude
-        const normalY = car.dx / magnitude
-        const pointerInside = pointerInteractionEnabled
-          && pointer.x >= 0 && pointer.x <= width && pointer.y >= 0 && pointer.y <= height
-        const mousePull = pointerInside
-          ? Math.max(0, 1 - Math.hypot(pointer.x - car.x, pointer.y - car.y) / 240)
-            * ((pointer.x - car.x) * normalX + (pointer.y - car.y) * normalY)
-          : 0
-        const mouseShift = Math.max(-8, Math.min(8, mousePull * 0.06))
-        const laneChange = Math.sin(time * 1.2 + index * 2.1) * 4 + mouseShift
-        const bob = reducedMotion ? 0 : Math.sin(time * 3.2 + index) * 2.5
-        const x = car.x + normalX * laneChange
-        const y = car.y + normalY * laneChange + bob
-        if (quality === 0) {
-          const flashState = flashStates[index]
-          const headlightDistance = Math.hypot(pointer.x - x, pointer.y - y)
-          const isNear = !reducedMotion && pointerInside && headlightDistance <= HEADLIGHT_RADIUS
-          if (isNear && !flashState.wasNear) {
-            flashState.startedAt = timestamp
-          }
-          flashState.wasNear = isNear
-          const targetProximity = isNear ? smoothstep(1 - headlightDistance / HEADLIGHT_RADIUS) : 0
-          const currentProximity = headlightProximity[index]
-          const proximityEase = 1 - Math.exp(-deltaMs / (targetProximity < currentProximity ? 170 : 90))
-          headlightProximity[index] = currentProximity + (targetProximity - currentProximity) * proximityEase
-          const flash = doubleFlashIntensity(timestamp - flashState.startedAt)
-          drawHeadlights(context, x, y, car.angle, flash * headlightProximity[index])
-        } else {
-          flashStates[index].wasNear = false
-          headlightProximity[index] = 0
-        }
-        drawCar(
-          context,
-          x,
-          y,
-          car.angle + Math.max(-0.09, Math.min(0.09, mousePull * 0.0015)),
-          scenePalette.carColors[index],
-          scenePalette.carShadow,
-        )
-      })
       return performance.now() - drawStartedAt
     }
 
@@ -374,10 +238,6 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
       scenePalette.roadCenter = readColor("--road-scene-center", DEFAULT_SCENE_PALETTE.roadCenter)
       scenePalette.routeAccent = readColor("--road-scene-accent", DEFAULT_SCENE_PALETTE.routeAccent)
       scenePalette.routeMuted = readColor("--road-scene-muted", DEFAULT_SCENE_PALETTE.routeMuted)
-      scenePalette.carColors = CAR_COLORS.map((fallback, index) =>
-        readColor(`--road-scene-car-${index + 1}`, fallback),
-      )
-      scenePalette.carShadow = readColor("--road-scene-car-shadow", DEFAULT_SCENE_PALETTE.carShadow)
     }
 
     const animate = (timestamp: number) => {
@@ -426,7 +286,7 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
         resetPointerInteraction()
         return
       }
-      if (!pointerInteractionEnabled || !canvasVisible) return
+      if (!desktopViewport || !pointerInteractionEnabled || !canvasVisible) return
       const bounds = canvas.getBoundingClientRect()
       pointer.x = event.clientX - bounds.left
       pointer.y = event.clientY - bounds.top
@@ -439,12 +299,13 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
       reducedMotion = event.matches
       if (reducedMotion) {
         roadResponse.fill(0)
-        headlightProximity.fill(0)
-        flashStates.forEach((state) => {
-          state.wasNear = false
-          state.startedAt = Number.NEGATIVE_INFINITY
-        })
       }
+      startAnimation()
+    }
+    const onDesktopPreferenceChange = (event: MediaQueryListEvent) => {
+      desktopViewport = event.matches
+      if (!desktopViewport) resetPointerInteraction()
+      resize()
       startAnimation()
     }
     const onVisibilityChange = () => {
@@ -475,6 +336,7 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
     document.addEventListener("visibilitychange", onVisibilityChange)
     pointerPreference.addEventListener("change", onPointerPreferenceChange)
     motionPreference.addEventListener("change", onMotionPreferenceChange)
+    desktopPreference.addEventListener("change", onDesktopPreferenceChange)
     if (themeAware) updateScenePalette()
     resize()
     startAnimation()
@@ -487,6 +349,7 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
       document.removeEventListener("visibilitychange", onVisibilityChange)
       pointerPreference.removeEventListener("change", onPointerPreferenceChange)
       motionPreference.removeEventListener("change", onMotionPreferenceChange)
+      desktopPreference.removeEventListener("change", onDesktopPreferenceChange)
       if (frame) window.cancelAnimationFrame(frame)
     }
   }, [])
@@ -495,7 +358,7 @@ export function RoadSceneCanvas({ themeAware = false }: { themeAware?: boolean }
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full"
+      className="pointer-events-none absolute inset-0 hidden size-full md:block"
     />
   )
 }

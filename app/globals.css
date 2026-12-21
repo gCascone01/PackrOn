@@ -246,10 +246,6 @@
   --road-scene-center: rgb(93 139 125 / 42%);
   --road-scene-accent: rgb(241 184 102 / 88%);
   --road-scene-muted: rgb(93 139 125 / 35%);
-  --road-scene-car-1: #f1b866;
-  --road-scene-car-2: #c97868;
-  --road-scene-car-3: #548b7d;
-  --road-scene-car-shadow: rgba(23, 58, 62, 0.18);
 }
 
 .light .marketing-scene,
@@ -504,10 +500,6 @@
   --road-scene-center: rgb(93 139 125 / 42%);
   --road-scene-accent: rgb(241 184 102 / 88%);
   --road-scene-muted: rgb(93 139 125 / 35%);
-  --road-scene-car-1: #f1b866;
-  --road-scene-car-2: #c97868;
-  --road-scene-car-3: #548b7d;
-  --road-scene-car-shadow: rgba(23, 58, 62, 0.18);
 }
 
 .light .home-page .home-page-overlay {
